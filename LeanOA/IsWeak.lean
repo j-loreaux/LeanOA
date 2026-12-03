@@ -3,9 +3,10 @@ module
 public import LeanOA.Mathlib.Topology.Algebra.Module.WeakBilin
 public import LeanOA.Mathlib.Topology.Algebra.Module.WeakDual
 public import LeanOA.Mathlib.Analysis.LocallyConvex.IsCompatibleDual
-public import LeanOA.Mathlib.Analysis.LocallyConvex.Bounded
+public import Mathlib.Analysis.LocallyConvex.Bounded
 public import Mathlib.Analysis.LocallyConvex.WeakDual
-public import LeanOA.Mathlib.Analysis.Normed.Group.Uniform
+public import Mathlib.Topology.Algebra.Module.IsWeak
+public import Mathlib.Analysis.Normed.Group.Pointwise
 
 @[expose] public section
 
@@ -35,105 +36,9 @@ noncomputable def weakSpacePairing : WeakSpace 𝕜 E →ₗ[𝕜] (StrongDual �
 
 end
 
-/-- Typeclass expressing that the topology on `E` is the weak topology induced
-by the bilinear form `B`. -/
-@[mk_iff]
-class LinearMap.IsWeak [t : TopologicalSpace E] (B : E →ₗ[𝕜] F →ₗ[𝕜] 𝕜) : Prop where
-  eq_induced : t = .induced (B · ·) Pi.topologicalSpace
-
 variable [inst : TopologicalSpace E] (B : E →ₗ[𝕜] F →ₗ[𝕜] 𝕜) [hB : B.IsWeak]
 
 namespace LinearMap.IsWeak
-
-instance : B.flip.flip.IsWeak := hB
-
-/-- The coercion `(fun x y ↦ B x y) : E → (F → 𝕜)` is continuous. -/
-theorem coeFn_continuous : Continuous (B · ·) :=
-  hB.eq_induced ▸ continuous_induced_dom
-
-@[fun_prop]
-lemma continuous_eval (y : F) : Continuous (B · y) :=
-  continuous_pi_iff.mp (coeFn_continuous B) _
-
-lemma continuous_of_continuous_eval {α : Type*} [TopologicalSpace α]
-    {f : α → E} (hf : ∀ y, Continuous (fun x ↦ B (f x) y)) :
-    Continuous f :=
-  hB.eq_induced ▸ continuous_induced_rng.mpr (continuous_pi_iff.mpr hf)
-
-/-- The coercion `(fun x y => B x y) : E → (F → 𝕜)` is an embedding. -/
-theorem isInducing : IsInducing (B · ·) where
-  eq_induced := hB.eq_induced
-
-variable {B} in
-/-- The coercion `(fun x y => B x y) : E → (F → 𝕜)` is an embedding. -/
-theorem isEmbedding (hB_inj : Function.Injective B) :
-    IsEmbedding (B · ·) := by
-  convert! (LinearMap.coe_injective.comp hB_inj |>.isEmbedding_induced)
-  exact hB.eq_induced
-
-variable {B} in
-theorem tendsto_iff_forall_eval_tendsto {α : Type*} {l : Filter α} {f : α → E} {x : E}
-    (hB_inj : Function.Injective B) :
-    Tendsto f l (𝓝 x) ↔ ∀ y, Tendsto (fun i ↦ B (f i) y) l (𝓝 (B x y)) := by
-  rw [← tendsto_pi_nhds, (isEmbedding hB_inj).tendsto_nhds_iff, Function.comp_def]
-
-protected theorem congr [AddCommMonoid E'] [Module 𝕜 E']
-    [AddCommMonoid F'] [Module 𝕜 F'] [TopologicalSpace E']
-    (B : E →ₗ[𝕜] F →ₗ[𝕜] 𝕜) (B' : E' →ₗ[𝕜] F' →ₗ[𝕜] 𝕜) (e : E ≃L[𝕜] E') (f : F ≃ₗ[𝕜] F')
-    (hBB' : e.toLinearEquiv.arrowCongr (f.arrowCongr (.refl ..)) B = B') [hB : B.IsWeak] :
-    B'.IsWeak where
-  eq_induced := by
-    have := congr(TopologicalSpace.induced e.symm $(hB.eq_induced))
-    rw [e.symm.toHomeomorph.induced_eq.symm]
-    apply this.trans
-    rw [induced_compose]
-    simp_rw [← hBB', induced_to_pi]
-    rw [f.toEquiv.iInf_congr]
-    intro y
-    congr!
-    simp
-
-/--
-Map `F` into the topological dual of `E` with the weak topology induced by `F`
--/
-def eval [ContinuousAdd 𝕜] [ContinuousConstSMul 𝕜 𝕜] : F →ₗ[𝕜] StrongDual 𝕜 E where
-  toFun f := ⟨B.flip f, by fun_prop⟩
-  map_add' _ _ := by ext; simp
-  map_smul' _ _ := by ext; simp
-
-include hB in
-/-- Addition in `E` is continuous when `E` is equipped with a `LinearMap.IsWeak` topology. -/
-theorem continuousAdd [ContinuousAdd 𝕜] : ContinuousAdd E := by
-  rw [hB.eq_induced]
-  let t₁ : TopologicalSpace E := .induced (B · ·) Pi.topologicalSpace
-  have : B.IsWeak := ⟨rfl⟩
-  refine ⟨continuous_induced_rng.2 ?_⟩
-  simp only [Function.comp_def, map_add, add_apply]
-  fun_prop
-
-include hB in
-/-- Scalar multiplication in `E` is continuous when `E` is equipped with a `LinearMap.IsWeak`
-topology. -/
-theorem continuousSMul [ContinuousSMul 𝕜 𝕜] : ContinuousSMul 𝕜 E := by
-  rw [hB.eq_induced]
-  let t₁ : TopologicalSpace E := .induced (B · ·) Pi.topologicalSpace
-  have : B.IsWeak := ⟨rfl⟩
-  refine ⟨continuous_induced_rng.2 ?_⟩
-  simp only [Function.comp_def, map_smul, smul_apply]
-  fun_prop
-
-/-- `E` is a `IsTopologicalAddGroup` when `E` is equipped with a `LinearMap.IsWeak` topology. -/
-theorem isTopologicalAddGroup {𝕜 E F : Type*} [CommRing 𝕜] [TopologicalSpace 𝕜]
-    [AddCommGroup E] [Module 𝕜 E] [AddCommGroup F] [Module 𝕜 F] [TopologicalSpace E]
-    [ContinuousAdd 𝕜] (B : E →ₗ[𝕜] F →ₗ[𝕜] 𝕜) [hB : B.IsWeak] : IsTopologicalAddGroup E where
-  toContinuousAdd := continuousAdd B
-  continuous_neg := by
-    rw [hB.eq_induced]
-    let t₁ : TopologicalSpace E := .induced (B · ·) Pi.topologicalSpace
-    have : B.IsWeak := ⟨rfl⟩
-    refine continuous_induced_rng.2 (continuous_pi_iff.mpr fun y => ?_)
-    simp_rw [Function.comp_apply, map_neg, neg_apply, ← map_neg (B _)]
-    fun_prop
 
 lemma separatingLeft_of_t1Space [T1Space 𝕜] [T1Space E] : B.SeparatingLeft := by
   intro x h
@@ -204,19 +109,17 @@ open Bornology
 
 lemma isVonNBounded_iff (B : E →ₗ[𝕜] F →ₗ[𝕜] 𝕜) [hB : B.IsWeak] (s : Set E) :
     IsVonNBounded 𝕜 s ↔ ∀ y, IsVonNBounded 𝕜 (B.flip y '' s) :=
-  hB.isInducing B |>.isVonNBounded_iff s
+  hB.isInducing B |>.isVonNBounded_pi_iff
 
 variable {B} in
 lemma isVonNBounded_iff_bddAbove {𝕜 E F : Type*} [NontriviallyNormedField 𝕜] [AddCommGroup E]
     [Module 𝕜 E] [AddCommGroup F] [Module 𝕜 F] [TopologicalSpace E]
     (B : E →ₗ[𝕜] F →ₗ[𝕜] 𝕜) [hB : B.IsWeak] {s : Set E} :
     IsVonNBounded 𝕜 s ↔ ∀ y, BddAbove ((‖B.flip y ·‖) '' s) := by
-  have (y : F) : BddBelow ((‖B · y‖) '' s) := ⟨0, by rintro - ⟨_, -, rfl⟩; positivity⟩
   rw [isVonNBounded_iff B]
   congr! with y
   rw [← Bornology.isBounded_iff_isVonNBounded, NormedSpace.vonNBornology_eq 𝕜,
-    ← isBounded_norm_iff, Set.image_image, isBounded_iff_bddBelow_bddAbove]
-  simp [this]
+    ← bddAbove_image_norm_iff, Set.image_image]
 
 end Topology
 

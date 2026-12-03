@@ -147,7 +147,7 @@ lemma mem_hull_isStarProjection_of_nonneg_of_finite_quasispectrum
       (hull ℝ {p : A | IsStarProjection p}).comap (cfcₙHom (R := ℝ) hx : _ →ₗ[ℝ] A) :=
     hull_min fun p hp ↦ subset_hull (hp.map <| cfcₙHom hx)
   have hid : (0 : C(σₙ ℝ x, ℝ)₀) ≤ .id _ :=
-    fun r ↦ quasispectrum_nonneg_of_nonneg (𝕜 := ℝ) x hx₀ r r.2
+    fun r ↦ quasispectrum_nonneg_of_nonneg (𝕜 := ℝ) x hx₀ r r.property
   simpa [cfcₙHom_id] using hmap ((ContinuousMapZero.id _).mem_hull_isStarProjection_of_finite hid)
 
 open scoped ComplexStarModule in
@@ -162,7 +162,7 @@ theorem CStarAlgebra.FiniteSpectrum.of_surjective {B C : Type*} [NonUnitalCStarA
         {x : B | IsSelfAdjoint x ∧ (σₙ ℝ x).Finite} := fun x hx ↦
       ⟨hx.1.map φ, hx.2.subset <| NonUnitalAlgHom.quasispectrum_apply_subset' ℂ φ x⟩
     have hx : φ (ℜ x) = φ x := by rw [map_realPart, hy.coe_realPart]
-    simpa [hx] using map_mem_closure (map_continuous φ) (fs (ℜ x).2) hmap
+    simpa [hx] using map_mem_closure (map_continuous φ) (fs (ℜ x).property) hmap
 
 /-- Being FS transfers backwards along a star algebra equivalence. -/
 theorem CStarAlgebra.FiniteSpectrum.of_starAlgEquiv {B C : Type*} [NonUnitalCStarAlgebra B]

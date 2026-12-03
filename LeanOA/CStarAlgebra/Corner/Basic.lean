@@ -58,11 +58,11 @@ lemma coe_inj {x y : hp.Corner} : (x : A) = y ↔ x = y := coe_injective.eq_iff
 
 @[simp]
 lemma mul_coe_eq (x : hp.Corner) : p * x = x :=
-  (Subsemigroup.mem_corner_iff hp.isIdempotentElem |>.mp x.2).1
+  (Subsemigroup.mem_corner_iff hp.isIdempotentElem |>.mp x.property).1
 
 @[simp]
 lemma coe_mul_eq (x : hp.Corner) : x * p = x :=
-  (Subsemigroup.mem_corner_iff hp.isIdempotentElem |>.mp x.2).2
+  (Subsemigroup.mem_corner_iff hp.isIdempotentElem |>.mp x.property).2
 
 lemma mul_coe_mul_eq (x : hp.Corner) : p * x * p = x := by
   rw [mul_coe_eq, coe_mul_eq]
@@ -353,7 +353,7 @@ variable (R) in
 /-- The corner `hp.Corner` is linearly equivalent to the submodule `hp.cornerSubmodule R`. -/
 def cornerLinearEquiv : hp.Corner ≃ₗ[R] hp.cornerSubmodule R where
   toFun x := ⟨x, coe_mem_cornerSubmodule hp x⟩
-  invFun x := Corner.mk hp x x.2
+  invFun x := Corner.mk hp x x.property
   left_inv _ := rfl
   right_inv _ := rfl
   map_add' _ _ := rfl

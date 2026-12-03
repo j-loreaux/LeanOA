@@ -45,5 +45,5 @@ instance WStarAlgebra.instFiniteSpectrum : CStarAlgebra.FiniteSpectrum M := by
       {z : M | IsSelfAdjoint z ∧ (spectrum ℝ z).Finite} := fun z hz ↦
     ⟨hz.1.map S.subtype,
       IsSelfAdjoint.map_spectrum_real hz.1 S.subtype Subtype.val_injective ▸ hz.2⟩
-  simpa using map_mem_closure continuous_subtype_val
+  simpa using map_mem_closure continuous_subtypeVal
     (CStarAlgebra.finiteSpectrum_iff_spectrum.mp inferInstance hy) hmap

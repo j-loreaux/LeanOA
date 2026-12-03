@@ -70,7 +70,7 @@ instance isClosed : IsClosed (c₀ E : Set (lp E ∞)) := by
 
 noncomputable instance : SMul 𝕜 (c₀ E) where
   smul k x := ⟨k • x, squeeze_zero (fun _ ↦ by positivity)
-    (fun i ↦ norm_smul_le k ((x : lp E ∞) i)) <| by simpa using Tendsto.const_mul ‖k‖ x.2⟩
+    (fun i ↦ norm_smul_le k ((x : lp E ∞) i)) <| by simpa using Tendsto.const_mul ‖k‖ x.property⟩
 
 @[simp]
 lemma coe_smul (k : 𝕜) (x : c₀ E) : ↑(k • x) = k • (x : lp E ∞) := rfl
@@ -111,7 +111,7 @@ variable (𝕜 E) in
 /-- `c₀ E` as a `𝕜`-submodule of `lp E ∞`. -/
 def toSubmodule : Submodule 𝕜 (lp E ∞) :=
   { c₀ E with
-    smul_mem' c x hx := c • (⟨x, hx⟩ : c₀ E) |>.2 }
+    smul_mem' c x hx := c • (⟨x, hx⟩ : c₀ E) |>.property }
 
 @[simp]
 lemma toAddSubgroup_toSubmodule : (toSubmodule 𝕜 E).toAddSubgroup = c₀ E := rfl
@@ -211,8 +211,8 @@ lemma smul_single (i : ι) (c : 𝕜) (x : E i) :
 set_option backward.isDefEq.respectTransparency false in
 open Filter Topology in
 lemma hasSum_single (x : c₀ E) :
-    HasSum (fun i ↦ single i (x.1 i)) x := by
-  have hx := mem_tendstoZero_iff _ |>.mp x.2
+    HasSum (fun i ↦ single i (x.val i)) x := by
+  have hx := mem_tendstoZero_iff _ |>.mp x.property
   rw [HasSum]
   rw [Metric.nhds_basis_closedBall.tendsto_right_iff] at hx ⊢
   gconvert hx with ε hε hx
@@ -258,6 +258,6 @@ noncomputable def tendstoZero.mapCLM (T : ∀ i, E i →L[𝕜] F i)
   letI e₃ := toSubmoduleLinearIsometryEquiv 𝕜 F
     |>.symm.toContinuousLinearEquiv.toContinuousLinearMap
   e₃ ∘L ((e₂ ∘L e₁).codRestrict (tendstoZero.toSubmodule 𝕜 F)
-    fun x ↦ lp.mapCLM_mem_tendstoZero T hK hTK x.1 x.2)
+    fun x ↦ lp.mapCLM_mem_tendstoZero T hK hTK x.val x.property)
 
 end NontriviallyNormedField

@@ -2,11 +2,11 @@ module
 
 public import LeanOA.Mathlib.Analysis.LocallyConvex.Bipolar
 public import LeanOA.Mathlib.Analysis.LocallyConvex.WeakBilin
-public import LeanOA.Mathlib.Analysis.LocallyConvex.WithSeminorms
+public import Mathlib.Analysis.LocallyConvex.WithSeminorms
 public import LeanOA.Mathlib.Topology.Algebra.UniformConvergence
 public import LeanOA.LocallyConvexNhdsBasis
 public import LeanOA.Mathlib.Topology.Algebra.Module.LinearMap
-public import LeanOA.Mathlib.Topology.Algebra.Module.Spaces.UniformConvergenceCLM
+public import Mathlib.Topology.Algebra.Module.Spaces.UniformConvergenceCLM
 public import Mathlib.Data.Fintype.Order -- only needed for the finite union result
 
 
@@ -356,7 +356,7 @@ lemma seminorm_union {s t : Set F} (hs : IsVonNBounded 𝕜 s) (ht : IsVonNBound
 lemma seminorm_finite_sUnion {s : Set (Set F)} (hs : s.Finite)
    (hsbdd : ∀ t ∈ s, Bornology.IsVonNBounded 𝕜 t) :
     seminorm B 𝔖 (⋃₀ s) ((isVonNBounded_sUnion hs).mpr hsbdd) =
-      iSup (fun (i : {t // t ∈ s}) ↦ seminorm B 𝔖 i.1 (hsbdd i.1 i.2)) := by
+      iSup (fun (i : {t // t ∈ s}) ↦ seminorm B 𝔖 i.val (hsbdd i.val i.property)) := by
   revert hsbdd
   refine Set.Finite.induction_on s hs ?_ ?_
   · simp only [mem_empty_iff_false, IsEmpty.forall_iff, implies_true,
@@ -385,7 +385,7 @@ lemma seminorm_finite_sUnion {s : Set (Set F)} (hs : s.Finite)
 lemma continuous_seminorm (h𝔖_non : 𝔖.Nonempty) (h𝔖_dir : DirectedOn (· ⊆ ·) 𝔖)
       (s : Set F) (hs_mem : s ∈ 𝔖) (hs : IsVonNBounded 𝕜 s) :
     Continuous (seminorm B 𝔖 s hs) := by
-  have := UniformConvergenceCLM.hasBasis_nhds_zero_of_basis'
+  have := UniformConvergenceCLM.hasBasis_nhds_zero_of_basis
     (RingHom.id 𝕜) 𝕜 𝔖 h𝔖_non h𝔖_dir Metric.nhds_basis_closedBall
     |>.comap (toUniformConvergenceCLM (B := B) (𝔖 := 𝔖))
   apply Seminorm.continuous_of_continuousAt_zero
@@ -405,26 +405,26 @@ variable (B 𝔖) in
 /-- The natural `SeminormFamily` associated to `PolarTopology B 𝔖`. -/
 noncomputable def seminormFamily (h𝔖 : ∀ s ∈ 𝔖, IsVonNBounded 𝕜 s) :
     SeminormFamily 𝕜 (PolarTopology B 𝔖) 𝔖 :=
-  fun s ↦ seminorm B 𝔖 s.1 (h𝔖 _ s.2)
+  fun s ↦ seminorm B 𝔖 s.val (h𝔖 _ s.property)
 
 lemma seminormFamily_apply (h𝔖 : ∀ s ∈ 𝔖, IsVonNBounded 𝕜 s) (s : 𝔖) :
-    seminormFamily B 𝔖 h𝔖 s = seminorm B 𝔖 s.1 (h𝔖 _ s.2) := rfl
+    seminormFamily B 𝔖 h𝔖 s = seminorm B 𝔖 s.val (h𝔖 _ s.property) := rfl
 
 lemma directed_seminormFamily (h𝔖 : ∀ s ∈ 𝔖, IsVonNBounded 𝕜 s) (h𝔖_dir : DirectedOn (· ⊆ ·) 𝔖) :
     Directed (· ≤ ·) (seminormFamily B 𝔖 h𝔖) := by
   intro s t
-  obtain ⟨u, hu', hu⟩ := h𝔖_dir _ s.2 _ t.2
+  obtain ⟨u, hu', hu⟩ := h𝔖_dir _ s.property _ t.property
   lift u to 𝔖 using hu'
   use u
-  exact ⟨seminorm_le_of_subset (h𝔖 _ s.2) (h𝔖 _ u.2) hu.1,
-    seminorm_le_of_subset (h𝔖 _ t.2) (h𝔖 _ u.2) hu.2⟩
+  exact ⟨seminorm_le_of_subset (h𝔖 _ s.property) (h𝔖 _ u.property) hu.1,
+    seminorm_le_of_subset (h𝔖 _ t.property) (h𝔖 _ u.property) hu.2⟩
 
 variable (B 𝔖) in
 lemma withSeminorms (h𝔖_non : 𝔖.Nonempty) (h𝔖_dir : DirectedOn (· ⊆ ·) 𝔖)
     (h𝔖 : ∀ s ∈ 𝔖, IsVonNBounded 𝕜 s) :
     WithSeminorms (seminormFamily B 𝔖 h𝔖) := by
   apply (seminormFamily B 𝔖 h𝔖).withSeminorms_of_hasBasis
-  have := UniformConvergenceCLM.hasBasis_nhds_zero_of_basis'
+  have := UniformConvergenceCLM.hasBasis_nhds_zero_of_basis
     (RingHom.id 𝕜) 𝕜 𝔖 h𝔖_non h𝔖_dir Metric.nhds_basis_ball
     |>.comap (toUniformConvergenceCLM (B := B) (𝔖 := 𝔖))
   rw [← map_zero (toUniformConvergenceCLM (B := B) (𝔖 := 𝔖)), ← nhds_induced] at this
@@ -443,11 +443,11 @@ lemma withSeminorms (h𝔖_non : 𝔖.Nonempty) (h𝔖_dir : DirectedOn (· ⊆ 
       Real.norm_eq_abs, mem_ofPred_eq]
     intro hx y hy
     replace hx := le_abs_self _ |>.trans_lt hx
-    obtain (hs | hs) := s.1.eq_empty_or_nonempty; · simp_all
-    have := isLUB_seminorm (h𝔖 _ s.2) hs x |>.1 ⟨y, hy, rfl⟩
-    exact isLUB_seminorm (h𝔖 _ s.2) hs x |>.1 ⟨y, hy, rfl⟩ |>.trans_lt hx
+    obtain (hs | hs) := s.val.eq_empty_or_nonempty; · simp_all
+    have := isLUB_seminorm (h𝔖 _ s.property) hs x |>.1 ⟨y, hy, rfl⟩
+    exact isLUB_seminorm (h𝔖 _ s.property) hs x |>.1 ⟨y, hy, rfl⟩ |>.trans_lt hx
   · apply SeminormFamily.basisSets_mem_nhds _ fun s ↦ ?_
-    exact continuous_seminorm h𝔖_non h𝔖_dir s.1 s.2 (h𝔖 _ s.2)
+    exact continuous_seminorm h𝔖_non h𝔖_dir s.val s.property (h𝔖 _ s.property)
 
 lemma unitClosedBall_seminorm_eq_polar {s : Set F} (hs : IsVonNBounded 𝕜 s) :
     (seminorm B 𝔖 s hs).closedBall 0 1 = (bilin B 𝔖).polar s := by
@@ -473,14 +473,14 @@ lemma hasBasis_nhds_zero_polar [Module ℝ F] [IsScalarTower ℝ 𝕜 F]
     directed_seminormFamily h𝔖 h𝔖_dir
   apply this.to_hasBasis' ?_ fun s hs ↦ polar_mem_nhds h𝔖_non h𝔖_dir s hs (h𝔖 s hs)
   rintro ⟨s, r⟩ (hr : 0 < r)
-  obtain ⟨t, ht, hrst⟩ := h𝔖_scale r⁻¹ (by positivity) s.1 s.2
+  obtain ⟨t, ht, hrst⟩ := h𝔖_scale r⁻¹ (by positivity) s.val s.property
   refine ⟨t, ht, ?_⟩
   apply Set.Subset.trans <| LinearMap.polar_antitone (bilin B 𝔖) hrst
   rw [← smul_one_smul 𝕜]
   rw [LinearMap.polar_smul _ _ (r⁻¹ • 1) (by simpa using hr.ne')]
   lift r to ℝ≥0 using hr.le
   simp only [smul_inv₀, inv_inv, inv_one, ← NNReal.smul_def]
-  rw [← unitClosedBall_seminorm_eq_polar (h𝔖 _ s.2)]
+  rw [← unitClosedBall_seminorm_eq_polar (h𝔖 _ s.property)]
   rintro - ⟨x, hx, rfl⟩
   simp only [Seminorm.mem_closedBall, sub_zero, seminormFamily_apply] at hx ⊢
   grw [map_smul_eq_mul, hx]

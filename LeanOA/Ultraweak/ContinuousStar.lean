@@ -27,16 +27,16 @@ instance : ContinuousStar σ(M, P) where
     have hR : Continuous R := by
       refine continuous_of_isIdempotentElem_of_real R ?_ 1 (fun x ↦ ?_) ?_ ?_
       · ext x
-        exact (ℜ x).2.coe_realPart
+        exact (ℜ x).property.coe_realPart
       · rw [one_mul]
         exact realPart.norm_le (ofUltraweak x)
       · convert isClosed_setOf_isSelfAdjoint (M := M) (P := P) using 1
         ext x
-        exact ⟨fun ⟨y, hy⟩ ↦ hy ▸ (ℜ y).2, fun hx ↦ ⟨x, hx.coe_realPart⟩⟩
+        exact ⟨fun ⟨y, hy⟩ ↦ hy ▸ (ℜ y).property, fun hx ↦ ⟨x, hx.coe_realPart⟩⟩
       · convert isClosed_setOf_isSelfAdjoint (M := M) (P := P) |>.smul₀ I using 1
         ext x
         simp only [SetLike.mem_coe, LinearMap.mem_ker, Set.mem_smul_set, Set.mem_ofPred_eq]
-        refine ⟨fun hx ↦ ⟨ℑ x, (ℑ x).2, ?_⟩, ?_⟩
+        refine ⟨fun hx ↦ ⟨ℑ x, (ℑ x).property, ?_⟩, ?_⟩
         · have hx' : (ℜ x : σ(M, P)) = 0 := hx
           simpa [hx'] using realPart_add_I_smul_imaginaryPart x
         · rintro ⟨y, hy, rfl⟩

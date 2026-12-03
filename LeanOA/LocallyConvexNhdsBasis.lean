@@ -13,12 +13,6 @@ lemma closedAbsConvexHull_eq_closedConvexHull_balancedHull
   rw [closedAbsConvexHull_eq_closure_absConvexHull, absConvexHull_eq_convexHull_balancedHull,
     closedConvexHull_eq_closure_convexHull]
 
-lemma Balanced.image {𝕜 E F : Type*} [SeminormedRing 𝕜] [AddCommGroup E] [Module 𝕜 E]
-    [AddCommGroup F] [Module 𝕜 F] (f : E →ₗ[𝕜] F) {s : Set E} (hs : Balanced 𝕜 s) :
-    Balanced 𝕜 (f '' s) := by
-  rintro c hc - ⟨-, ⟨x, hx, rfl⟩, rfl⟩
-  exact ⟨c • x, hs c hc ⟨x, hx, rfl⟩, map_smul f c x⟩
-
 theorem LinearMap.image_balancedHull {𝕜 E F : Type*} [SeminormedRing 𝕜] [AddCommGroup E]
     [Module 𝕜 E] [AddCommGroup F] [Module 𝕜 F] (f : E →ₗ[𝕜] F) (s : Set E) :
     f '' balancedHull 𝕜 s = balancedHull 𝕜 (f '' s) := by

@@ -1,7 +1,7 @@
 module
 
 public import LeanOA.CStarAlgebra.Corner.Basic
-public import LeanOA.Mathlib.Analysis.CStarAlgebra.Projection
+public import Mathlib.Algebra.Order.Star.Projection
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
@@ -108,7 +108,7 @@ lemma coe_le_of_isStarProjection {q : hp.Corner} (hq : IsStarProjection q) : (q 
 /-- The projections in the corner of `p` are exactly the subprojections of `p`. -/
 lemma exists_isStarProjection_coe_eq_iff {q : A} :
     (∃ q' : hp.Corner, IsStarProjection q' ∧ (q' : A) = q) ↔ IsStarProjection q ∧ q ≤ p := by
-  refine ⟨?_, fun ⟨hq, hqp⟩ ↦ ⟨mk hp q (hq.mul_mul_eq_of_le hp hqp), ?_, rfl⟩⟩
+  refine ⟨?_, fun ⟨hq, hqp⟩ ↦ ⟨mk hp q (hq.conjugate_right_eq_of_le hp hqp), ?_, rfl⟩⟩
   · rintro ⟨q, hq, rfl⟩
     exact ⟨isStarProjection_coe_iff.mpr hq, coe_le_of_isStarProjection hq⟩
   · rwa [← isStarProjection_coe_iff, coe_mk]

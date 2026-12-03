@@ -12,7 +12,7 @@ form, or *pairing*, between vector spaces $`E` and $`F`. The ultraweak topology 
 $`W^*`-algebra $`M` is the case $`E = M`, $`F = M_*`. Most of the results here are destined for
 mathlib.
 
-:::definition "def:weak_top" (lean := "WeakBilin, LinearMap.IsWeak")
+:::definition "def:weak_top" (tags := "mathlib") (lean := "WeakBilin, LinearMap.IsWeak")
 The *weak topology* $`\sigma(E, F)` on $`E` is the coarsest topology for which the functionals
 $`x \mapsto B(x, y)` are continuous for every $`y \in F`. We say that a topology on $`E` *is weak*
 for $`B` if it coincides with $`\sigma(E, F)`.

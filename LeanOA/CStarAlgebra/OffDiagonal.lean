@@ -57,7 +57,7 @@ include hq hpq
 /-- If `y` is in the closed unit ball, then `‖p * y * q + c • p‖ ≤ √(1 + ‖c‖ ^ 2)`. -/
 lemma norm_mul_mul_add_smul_le {y : A} (hy : ‖y‖ ≤ 1) (c : ℂ) :
     ‖p * y * q + c • p‖ ≤ √(1 + ‖c‖ ^ 2) := by
-  have hqp := hpq.mul_eq_zero' hq.isSelfAdjoint
+  have hqp := hpq.mul_eq_zero hq.isSelfAdjoint
   set x := p * y * q with hx_def
   have hx : ‖x‖ ≤ 1 := by grw [hx_def, norm_mul₃_le]; bound
   have hxp : x * p = 0 := by simp [x, mul_assoc, hqp]

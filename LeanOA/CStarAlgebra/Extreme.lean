@@ -101,9 +101,10 @@ lemma CStarAlgebra.one_mem_extremePoints_unitClosedBall {A : Type*} [CStarAlgebr
   we conclude that it is zero, and hence so also `ℑ x = 0`, as desired. -/
   rw [← sq_le_one_iff₀ (by positivity), sq, ← CStarRing.norm_star_mul_self,
     star_mul_self_eq_realPart_sq_add_imaginaryPart_sq, ← ha', mul_one, ← sq,
-    norm_le_one_iff_of_nonneg _ (add_nonneg zero_le_one (ℑ x).2.sq_nonneg)] at hx
-  rw [← norm_eq_zero, ← sq_eq_zero_iff, ← IsSelfAdjoint.norm_mul_self (ℑ x).2, ← sq, norm_eq_zero]
-  exact le_antisymm (by simpa using hx) (ℑ x).2.sq_nonneg
+    norm_le_one_iff_of_nonneg _ (add_nonneg zero_le_one (ℑ x).property.sq_nonneg)] at hx
+  rw [← norm_eq_zero, ← sq_eq_zero_iff, ← IsSelfAdjoint.norm_mul_self (ℑ x).property, ← sq,
+    norm_eq_zero]
+  exact le_antisymm (by simpa using hx) (ℑ x).property.sq_nonneg
 
 lemma Unitary.coe_mem_extremePoints_unitClosedBall {A : Type*} [CStarAlgebra A] (u : unitary A) :
     (u : A) ∈ extremePoints ℝ (closedBall 0 1) := by
@@ -194,7 +195,8 @@ private theorem eq_zero_of_eq_sub_of_mem_closedBall_of_mem_extremePoints_unitClo
   /- Since `p` and `star a * a` are self-adjoint
   with product zero that the norm of their sum is the max of the norms of these contractions. -/
   have hmax : ‖p + star a * a‖ ≤ 1 := by
-    rw [hp, IsSelfAdjoint.star_mul_self x |>.norm_add_eq_max (.star_mul_self a) hpa, sup_le_iff]
+    rw [hp, (IsSelfAdjoint.star_mul_self x |>.isStarOrtho_iff_mul_eq_zero (.star_mul_self a)
+      |>.mpr hpa).norm_add, sup_le_iff]
     simp only [CStarRing.norm_star_mul_self]
     grw [mem_closedBall_zero_iff.mp hx.1, mem_closedBall_zero_iff.mp hx.1,
       mem_closedBall_zero_iff.mp ha, mem_closedBall_zero_iff.mp ha, one_mul, and_self]
@@ -315,9 +317,12 @@ theorem mem_extremePoints_isSelfAdjoint_and_mem_unitClosedBall_iff_isSelfAdjoint
     have : e * x = 0 := by
       rw [← posPart_sub_negPart e he.1.1]
       simp [x, mul_add, h1.isIdempotentElem.eq, h2.isIdempotentElem.eq, sub_eq_add_neg, add_mul]
-    refine add_eq_left.mp <| he.2 _ ⟨he.1.1.add hx.2, ?_⟩ _ ⟨he.1.1.sub hx.2, ?_⟩ ⟨2⁻¹, 2⁻¹, ?_⟩
-    · grw [he.1.1.norm_add_eq_max hx.isSelfAdjoint this, he.1.2, hx.norm_le, max_self]
-    · grw [he.1.1.norm_sub_eq_max hx.isSelfAdjoint this, he.1.2, hx.norm_le, max_self]
+    refine add_eq_left.mp <| he.2 _ ⟨he.1.1.add hx.isSelfAdjoint, ?_⟩ _
+      ⟨he.1.1.sub hx.isSelfAdjoint, ?_⟩ ⟨2⁻¹, 2⁻¹, ?_⟩
+    · grw [(he.1.1.isStarOrtho_iff_mul_eq_zero hx.isSelfAdjoint |>.mpr this).norm_add, he.1.2,
+        hx.norm_le, max_self]
+    · grw [(he.1.1.isStarOrtho_iff_mul_eq_zero hx.isSelfAdjoint |>.mpr this).norm_sub, he.1.2,
+        hx.norm_le, max_self]
     simp [← one_div, smul_add, smul_sub, ← two_smul ℝ, smul_smul, mul_one_div_cancel]
   · rw [ofPred_and, ofPred_mem_eq]
     refine inter_extremePoints_subset_extremePoints_of_subset inter_subset_right

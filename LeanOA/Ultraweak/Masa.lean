@@ -26,7 +26,7 @@ instance {S : Type*} [SetLike S A] [NonUnitalSubringClass S A] [SMulMemClass S �
   · let r : A := CFC.sqrt (x : A)
     have hr : r ∈ s := by
       simp only [r, CFC.sqrt, cfcₙ_nnreal_eq_real _ (x : A) hx]
-      exact cfcₙ_mem _ x.2
+      exact cfcₙ_mem _ x.property
     refine ⟨⟨r, hr⟩, Subtype.ext ?_⟩
     simp [r, (CFC.sqrt_nonneg (x : A)).star_eq, CFC.sqrt_mul_sqrt_self (x : A)]
   · rintro ⟨x, rfl⟩
@@ -131,7 +131,7 @@ lemma IsMasa.extremallyDisconnected_characterSpace (S : StarSubalgebra ℂ M) [h
       apply Set.EqOn.image_eq
       rintro _ ⟨x, -, rfl⟩
       simp [f, ←MulMemClass.coe_mul, ←StarMemClass.coe_star, mul_comm (v : S), mul_assoc _ (v : S)]
-    have := h_image ▸ (hu.conjugate_star_right_of_isUnit (v : M) <|
+    have := h_image ▸ (hu.conjugate_star_right_of_isUnit (r := (v : M)) <|
       (Unitary.toUnits v |>.map (SubmonoidClass.subtype S) |>.isUnit))
     exact this.unique hu
   /- Since `u ∈ S`, is the supremum of a set of elements in `S`, applying the Gelfand transform

@@ -31,7 +31,7 @@ def Nonneg.nnrealSubmodule (α : Type*) [AddCommGroup α] [PartialOrder α] [Mod
   carrier := {x | 0 ≤ x}
   zero_mem' := le_rfl
   add_mem' := add_nonneg
-  smul_mem' r _ h := smul_nonneg r.2 h
+  smul_mem' r _ h := smul_nonneg r.property h
 
 open ComplexOrder in
 @[simp]
@@ -130,11 +130,12 @@ instance selfAdjoint.instContinuousSMul {R A : Type*} [Star R] [TrivialStar R]
     [TopologicalSpace A] [ContinuousSMul R A] : ContinuousSMul R (selfAdjoint A) where
   continuous_smul := by
     rw [continuous_induced_rng]
+    simp only [Function.comp_def, selfAdjoint.val_smul]
     fun_prop
 
 open Complex in
 lemma spectrum_subset_slitPlane_of_norm_lt_one {A : Type*} [NormedRing A]
-    [NormedAlgebra ℂ A] [NormOneClass A] [CompleteSpace A]
+    [NormedAlgebra ℂ A] [CompleteSpace A]
     {u : A} (hu : ‖u - 1‖ < 1) :
     spectrum ℂ u ⊆ slitPlane := by
   have := spectrum.subset_closedBall_norm (𝕜 := ℂ) (u - 1) |>.trans <|

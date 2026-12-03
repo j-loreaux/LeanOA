@@ -1,7 +1,7 @@
 module
 
 public import LeanOA.Ultraweak.ContinuousStar
-public import LeanOA.Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
+public import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
 public import Mathlib.Analysis.LocallyConvex.WeakDual
 public import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
@@ -72,7 +72,7 @@ lemma eq_zero_of_forall_positiveCLM (a : σ(M, P))
     (ha : ∀ φ : σ(M, P) →P[ℂ] ℂ, φ a = 0) :
     a = 0 := by
   suffices ∀ {a}, IsSelfAdjoint a → (∀ φ : σ(M, P) →P[ℂ] ℂ, φ a = 0) → a = 0 by
-    have ⟨h₁, h₂⟩ := And.intro (this (ℜ a).2 (fun φ ↦ ?_)) (this (ℑ a).2 (fun φ ↦ ?_))
+    have ⟨h₁, h₂⟩ := And.intro (this (ℜ a).property (fun φ ↦ ?_)) (this (ℑ a).property (fun φ ↦ ?_))
     · simpa [realPart_add_I_smul_imaginaryPart] using congr($h₁ + I • $h₂)
     · simp [map_realPart, ha]
     · simp [map_imaginaryPart, ha]

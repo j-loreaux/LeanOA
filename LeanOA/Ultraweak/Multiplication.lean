@@ -55,7 +55,7 @@ private lemma isClosed_image_mul_mul_subset :
   lift q to M using trivial
   lift x to M using trivial
   simp only [isStarProjection_toUltraweak] at hp hq
-  replace hpq : p ⋆⟂ q := (isStarOrtho_iff_mul_eq_zero hp.isSelfAdjoint hq.isSelfAdjoint).mpr <| by
+  replace hpq : p ⋆⟂ q := (hp.isSelfAdjoint.isStarOrtho_iff_mul_eq_zero hq.isSelfAdjoint).mpr <| by
     simpa using congr(ofUltraweak $hpq)
   replace hpq₁ : p + q = 1 := by simpa using congr(ofUltraweak $hpq₁)
   /- Any bound on `‖p * y * q + b‖` for `y` in the closed unit ball passes to `x + b`, since the

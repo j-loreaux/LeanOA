@@ -126,7 +126,8 @@ lemma exists_maximal_continuous_mul_right {φ : M →ₚ[ℂ] ℂ}
   have hFe : Tendsto (fun q : c ↦ F q) atTop (𝓝 (F e)) := by
     rw [tendsto_iff_norm_sub_tendsto_zero]
     refine squeeze_zero (fun _ ↦ norm_nonneg _) (fun q ↦ ?_) h₀
-    have hr : IsStarProjection (e - q) := (hdp q q.2).le_iff_sub hep |>.mp (he.1 q.2)
+    have hr : IsStarProjection (e - q) :=
+      (hdp q q.property).le_iff_isStarProjection_sub hep |>.mp (he.1 q.property)
     rw [norm_sub_rev, show F e - F q = F (e - q) by ext; simp [hF, mul_sub]]
     refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun x ↦ ?_
     /- By Cauchy–Schwarz, `‖φ (x * r)‖ ≤ √‖φ (x * star x)‖ * √‖φ r‖` for `r = e - q`. -/
@@ -140,7 +141,7 @@ lemma exists_maximal_continuous_mul_right {φ : M →ₚ[ℂ] ℂ}
       _ ≤ √‖φL‖ * ‖x‖ * √‖φ (e - q)‖ := by gcongr
       _ = √‖φL‖ * √‖φ (e - q)‖ * ‖x‖ := mul_right_comm ..
   exact (isClosed_setOf_continuous (P := P)).mem_of_tendsto hFe
-    (.of_forall fun q ↦ (hc q.2).2)
+    (.of_forall fun q ↦ (hc q.property).2)
 
 include P in
 /-- For a nonzero projection `p` and a positive functional `φ`, there is an ultraweakly continuous
@@ -184,13 +185,13 @@ lemma exists_forall_lt {φ ψ : M →ₚ[ℂ] ℂ}
   /- Since `φ p < ψ p`, we have `q₀ ≠ p`, so `p - q₀` is a nonzero projection, and it has a
   nonzero subprojection `q` with `ψ q ≤ φ q`. But then `q₀ + q` contradicts maximality. -/
   have hq₀ne : q₀ ≠ p := fun h ↦ hq₀le.not_gt (h ▸ hlt)
-  have hr : IsStarProjection (p - q₀) := (hq₀.le_iff_sub hp).mp hq₀p
+  have hr : IsStarProjection (p - q₀) := (hq₀.le_iff_isStarProjection_sub hp).mp hq₀p
   obtain ⟨q, hq, hq0, hqr, hnlt⟩ :=
     h (p - q₀) hr (sub_ne_zero.mpr hq₀ne.symm) (sub_le_self _ hq₀.nonneg)
   have hqle : ψ q ≤ φ q := by
     grind [Complex.le_def, Complex.lt_def, map_nonneg φ hq.nonneg, map_nonneg ψ hq.nonneg]
   have horth : q ⋆⟂ q₀ :=
-    hq₀.one_sub_isStarOrtho.of_le hq.nonneg (hqr.trans (sub_le_sub_right hp.le_one _))
+    hq₀.one_sub_isStarOrtho.anti_left hq.nonneg (hqr.trans (sub_le_sub_right hp.le_one _))
   have hsum : q₀ + q ∈ s :=
     ⟨horth.symm.isStarProjection_add hq₀ hq, le_sub_iff_add_le'.mp hqr,
       by simpa using add_le_add hq₀le hqle⟩
@@ -254,7 +255,7 @@ theorem continuous_of_scottContinuousOn_chains (φ : M →ₚ[ℂ] ℂ)
             CStarAlgebra.norm_le_norm_of_le_of_nonneg (map_le_map_of_forall_lt (P := P) hp₁ hall hx)
               (map_nonneg φ (hp₁.isSelfAdjoint.conjugate_nonneg hx))
   /- Hence `x ↦ φ (x * (p₀ + p₁))` is ultraweakly continuous, contradicting maximality. -/
-  have horth : p₁ ⋆⟂ p₀ := hp₀.one_sub_isStarOrtho.of_le hp₁.nonneg hp₁le
+  have horth : p₁ ⋆⟂ p₀ := hp₀.one_sub_isStarOrtho.anti_left hp₁.nonneg hp₁le
   have hcont : Continuous fun x : σ(M, P) ↦ φ (ofUltraweak x * (p₀ + p₁)) :=
     (hc₀.add hωc).congr fun x ↦ by simp [mul_add, ω]
   have := hmax ⟨horth.symm.isStarProjection_add hp₀ hp₁, hcont⟩ (le_add_of_nonneg_right hp₁.nonneg)

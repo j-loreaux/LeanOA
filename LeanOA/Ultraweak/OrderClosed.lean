@@ -93,7 +93,7 @@ lemma isClosed_setOf_isSelfAdjoint : IsClosed {x : σ(M, P) | IsSelfAdjoint x} :
   `√(1 + t ^ 2) - |t| → 0` as `|t| → ∞`. -/
   refine .of_ofUltraweak ?_
   rw [← imaginaryPart_eq_zero_iff, ← ZeroMemClass.coe_eq_zero]
-  refine (ℑ (ofUltraweak x)).2.eq_zero_of_norm_add_algebraMap_le_abs_add
+  refine (ℑ (ofUltraweak x)).property.eq_zero_of_norm_add_algebraMap_le_abs_add
     (f := fun t ↦ √(1 + t ^ 2) - |t|)
     (by simpa [sq_abs] using tendsto_sqrt_add_sq_norm_sub_norm_cobounded (E := ℝ) 1)
     (.of_forall fun t ↦ ?_)
@@ -126,7 +126,7 @@ lemma isClosed_nonneg : IsClosed {x : σ(M, P) | 0 ≤ x} := by
   have h₁ : N ∩ S ⊆ (1 : σ(M, P)) +ᵥ M_sa ∩ S := by
     intro x ⟨hx_nonneg, hx_norm⟩
     refine ⟨x - 1, ⟨by aesop, ?_⟩, by simp⟩
-    have := SpectrumRestricts.nnreal_iff_nnnorm (t := 1) hx_nonneg.isSelfAdjoint.ofUltraweak
+    have := SpectrumRestricts.nnReal_iff_nnNorm (t := 1) hx_nonneg.isSelfAdjoint.ofUltraweak
       (by simpa [S] using! hx_norm) |>.mp <| SpectrumRestricts.nnreal_of_nonneg hx_nonneg
     simpa [norm_sub_rev, S] using NNReal.coe_le_coe.mpr this
   have h₂ : (1 : σ(M, P)) +ᵥ M_sa ∩ S ⊆ N := by
@@ -136,7 +136,7 @@ lemma isClosed_nonneg : IsClosed {x : σ(M, P) | 0 ≤ x} := by
     rw [nonneg_iff_isSelfAdjoint_and_quasispectrumRestricts,
       quasispectrumRestricts_iff_spectrumRestricts]
     refine ⟨by aesop, ?_⟩
-    rw [SpectrumRestricts.nnreal_iff_nnnorm (t := 1 + 1)]
+    rw [SpectrumRestricts.nnReal_iff_nnNorm (t := 1 + 1)]
     · simpa using! norm_sub_le .. |>.trans <| by simpa [S] using hx
     · aesop
     · exact norm_add_le .. |>.trans <| by simpa [S] using hx
