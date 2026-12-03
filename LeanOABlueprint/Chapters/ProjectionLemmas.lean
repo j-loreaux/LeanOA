@@ -21,7 +21,7 @@ We can get this by Gelfand duality (cf. Sakai 1.2.3) and
 {bpref "lem:selfadjoint_le_norm"}[].
 :::
 
-:::lemma_ "lem:proj_sub_pos_iff_comm_eq_self" (lean := "IsStarProjection.le_tfae") (uses := "lem:star_conj_pos, lem:proj_le_one")
+:::lemma_ "lem:proj_sub_pos_iff_comm_eq_self" (tags := "mathlib") (lean := "IsStarProjection.le_tfae") (uses := "lem:star_conj_pos, lem:proj_le_one")
 Let $`\mathcal{A}` be a $`C^*`-algebra and $`p, q \in \mathcal{A}` be projections. Then
 $`p - q \ge 0` if and only if $`qp = pq = q`.
 :::
@@ -38,7 +38,7 @@ easily checks that $`p - q` is a projection, and so its spectrum is contained in
 $`\{0, 1\}` and it is positive.
 :::
 
-:::corollary "cor:proj_sub_of_subproj" (lean := "IsStarProjection.le_tfae") (uses := "lem:proj_sub_pos_iff_comm_eq_self")
+:::corollary "cor:proj_sub_of_subproj" (tags := "mathlib") (lean := "IsStarProjection.le_tfae") (uses := "lem:proj_sub_pos_iff_comm_eq_self")
 For all projections $`p, q \in \mathcal{A}` such that $`q \le p`, $`p - q` is a projection.
 :::
 

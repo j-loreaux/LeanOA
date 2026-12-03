@@ -15,7 +15,7 @@ upper bound `a`, then `f` tends to `f a` along `d`. -/
 theorem ScottContinuousOn.tendsto_atTop_isLUB {D : Set (Set α)} (hf : ScottContinuousOn D f)
     (hd : d ∈ D) (hne : d.Nonempty) (hdir : DirectedOn (· ≤ ·) d) (hmono : MonotoneOn f d)
     (ha : IsLUB d a) : Tendsto (fun x : d ↦ f x) atTop (𝓝 (f a)) := by
-  refine _root_.tendsto_atTop_isLUB (fun x y hxy ↦ hmono x.2 y.2 hxy) ?_
+  refine _root_.tendsto_atTop_isLUB (fun x y hxy ↦ hmono x.property y.property hxy) ?_
   rw [← Set.image_eq_range]
   exact hf hd hne hdir ha
 

@@ -12,7 +12,7 @@ $`a \in \mathcal{A}` is said to be *positive* if its spectrum is contained in
 $`\mathbb{R}_{\ge 0}`. This is written $`a \ge 0`. If $`a, b \in \mathcal{A}` are
 self-adjoint then $`b \le a` if $`b - a \ge 0`.
 
-:::lemma_ "lem:pos_iff_star_mul_self_Sak_1_4_4" (lean := "CStarAlgebra.nonneg_TFAE, StarOrderedRing.nonneg_iff")
+:::lemma_ "lem:pos_iff_star_mul_self_Sak_1_4_4" (tags := "mathlib") (lean := "CStarAlgebra.nonneg_TFAE, StarOrderedRing.nonneg_iff")
 (Sakai 1.4.4) Let $`h \in \mathcal{A}`. The following are equivalent:
 
 1. $`h \ge 0`;

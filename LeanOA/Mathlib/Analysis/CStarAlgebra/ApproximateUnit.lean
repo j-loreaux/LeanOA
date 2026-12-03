@@ -10,8 +10,6 @@ section ApproximateUnit
 
 variable {A : Type*} [NonUnitalCStarAlgebra A] [PartialOrder A]
 
-instance [StarOrderedRing A] : (approximateUnit A).NeBot := (increasingApproximateUnit A).neBot
-
 namespace Filter.IsIncreasingApproximateUnit
 
 lemma nonneg_mem {l : Filter A} (hl : l.IsIncreasingApproximateUnit) :

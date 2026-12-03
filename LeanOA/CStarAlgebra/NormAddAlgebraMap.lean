@@ -146,12 +146,12 @@ lemma eq_zero_of_norm_add_algebraMap_le_norm_add {A : Type*} [CStarAlgebra A] {x
     tendsto_norm_atTop_iff_cobounded.mp <|
       (tendsto_norm_cobounded_atTop (E := ℝ)).congr fun t ↦ by simp
   have hre : (ℜ x : A) = 0 := by
-    refine (ℜ x).2.eq_zero_of_norm_add_algebraMap_le_abs_add (hf.comp h_re) ?_
+    refine (ℜ x).property.eq_zero_of_norm_add_algebraMap_le_abs_add (hf.comp h_re) ?_
     filter_upwards [h_re.eventually h] with t ht
     simpa [Algebra.algebraMap_eq_smul_one, (IsSelfAdjoint.one (R := A)).coe_realPart] using
       (realPart.norm_le (x + algebraMap ℂ A t)).trans ht
   have him : (ℑ x : A) = 0 := by
-    refine (ℑ x).2.eq_zero_of_norm_add_algebraMap_le_abs_add (hf.comp h_im) ?_
+    refine (ℑ x).property.eq_zero_of_norm_add_algebraMap_le_abs_add (hf.comp h_im) ?_
     filter_upwards [h_im.eventually h] with t ht
     simpa [Algebra.algebraMap_eq_smul_one, mul_smul, imaginaryPart_I_smul,
       (IsSelfAdjoint.one (R := A)).coe_realPart] using

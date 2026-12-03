@@ -6,7 +6,7 @@ public import LeanOA.Mathlib.Analysis.Complex.Basic
 public import LeanOA.CFC
 public import LeanOA.Ultraweak.ContinuousFunctionalCalculus
 public import LeanOA.Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-public import LeanOA.Mathlib.Algebra.Order.Star.Conjugate
+public import Mathlib.Algebra.Order.Star.Conjugate
 public import Mathlib.Algebra.Order.Star.Basic
 public import Mathlib.Analysis.CStarAlgebra.PositiveLinearFunctional
 
@@ -173,7 +173,7 @@ lemma DirectedOn.isLUB_star_right_conjugate (a u : σ(M, P)) (s : Set σ(M, P))
   have h₂ (b : σ(M, P)) (hb : IsUnit b) :
       Tendsto (fun x : s ↦ b * x * star b) atTop (𝓝 (b * u * star b)) := by
     refine tendsto_atTop_isLUB (conjOrderHom b |>.monotone.comp <| Subtype.mono_coe (· ∈ s)) ?_
-    convert h.conjugate_star_right_of_isUnit b hb
+    convert h.conjugate_star_right_of_isUnit hb
     ext
     simp
   suffices Tendsto (fun x : s ↦ a * x * star a) atTop (𝓝 (a * u * star a)) by
@@ -216,7 +216,7 @@ lemma DirectedOn.isLUB_star_right_conjugate (a u : σ(M, P)) (s : Set σ(M, P))
   of `fun x ↦ φ (a * x * star a)` to `φ (a * u * star a)`. -/
   obtain ⟨z, hz⟩ : ∃ z : ℂ, IsUnit (algebraMap ℂ σ(M, P) z + a) := by
     suffices spectrum ℂ (-a) ≠ Set.univ by simpa [Set.ne_univ_iff_exists_notMem, spectrum.mem_iff]
-    simpa using! spectrum.isCompact (starAlgEquiv M P (-a)) |>.ne_univ
+    simpa using! spectrum.isCompact ℂ (starAlgEquiv M P (-a)) |>.ne_univ
   have key (x : σ(M, P)) : φ (a * x * star a) =
       φ ((algebraMap ℂ σ(M, P) z + a) * x * star (algebraMap ℂ σ(M, P) z + a)) -
       (z * star z * φ x + star z * φ (a * x) + z * φ (x * star a)) := by

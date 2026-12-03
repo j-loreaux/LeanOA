@@ -1,7 +1,7 @@
 module
 
 public import LeanOA.Ultraweak.Multiplication
-public import LeanOA.Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
+public import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
 public import Mathlib.Order.ScottContinuity
 public import Mathlib.Analysis.CStarAlgebra.Projection
 
@@ -53,18 +53,20 @@ theorem isStarProjection_of_isLUB {d : Set M} (hne : d.Nonempty) (hd : DirectedO
   have : IsDirectedOrder d := ⟨hd.directed_val⟩
   have h₁ := tendsto_toUltraweak_of_isLUB P he
   have hsa : IsSelfAdjoint e :=
-    isClosed_setOf_isSelfAdjoint.mem_of_tendsto h₁ (.of_forall fun q ↦ (hdp q q.2).isSelfAdjoint)
+    isClosed_setOf_isSelfAdjoint.mem_of_tendsto h₁
+      (.of_forall fun q ↦ (hdp q q.property).isSelfAdjoint)
   /- Each `q ∈ d` satisfies `q ≤ e ≤ 1`, so `0 ≤ q * (1 - e) * q ≤ q * (1 - q) * q = 0`, whence
   `(1 - e) * q = 0`, i.e., `e * q = q`. -/
   have h₂ (q : d) : e * q = q := by
-    have hq := hdp q q.2
+    have hq := hdp q q.property
     have h₀ : 0 ≤ 1 - e := sub_nonneg.mpr <| he.2 fun q hq ↦ (hdp q hq).le_one
     have : q * (1 - e) * q = 0 := le_antisymm
       (by simpa [mul_sub, sub_mul, hq.isIdempotentElem.eq] using
-        hq.isSelfAdjoint.conjugate_le_conjugate (sub_le_sub_left (he.1 q.2) 1))
+        hq.isSelfAdjoint.conjugate_le_conjugate (sub_le_sub_left (he.1 q.property) 1))
       (hq.isSelfAdjoint.conjugate_nonneg h₀)
-    simpa [sub_mul, sub_eq_zero, hq.isSelfAdjoint.star_eq, eq_comm] using
-      mul_star_eq_zero_of_mul_mul_star_eq_zero h₀ (c := (q : M)) (by rwa [hq.isSelfAdjoint.star_eq])
+    simpa [sub_mul, sub_eq_zero, eq_comm] using
+      mul_eq_zero_of_star_left_conjugate_eq_zero h₀ (c := (q : M))
+        (by rwa [hq.isSelfAdjoint.star_eq])
   /- Since multiplication is separately ultraweakly continuous, `e * q = q` tends to `e * e`, but
   it also tends to `e`. -/
   have h₃ := ((continuous_const_mul (toUltraweak ℂ P e)).tendsto _).comp h₁

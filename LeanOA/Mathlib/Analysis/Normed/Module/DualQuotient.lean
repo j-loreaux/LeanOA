@@ -81,8 +81,8 @@ noncomputable def equivDualQuotientPolarSubmodule
       map_smul' _ _ := rfl
       norm_map' g := N.dualQuotientPolarSubmodule.norm_map g }
   (LinearIsometryEquiv.ofSurjective Ψ fun f ↦
-    have ⟨g, hg⟩ := N.exists_dualQuotientPolarSubmodule_eq (f := f.1)
-      fun x hx ↦ by simpa using (LinearMap.mem_polarSubmodule _).mp hx f.1 f.2
+    have ⟨g, hg⟩ := N.exists_dualQuotientPolarSubmodule_eq (f := f.val)
+      fun x hx ↦ by simpa using (LinearMap.mem_polarSubmodule _).mp hx f.val f.property
     ⟨g, Subtype.ext hg⟩).symm
 
 lemma dualQuotientPolarSubmodule_equivDualQuotientPolarSubmodule_apply

@@ -123,7 +123,7 @@ example (ha : IsSelfAdjoint a) (f : ℝ → ℝ) (hf : Continuous f)
 
 example (f : ℝ → ℝ) (hf : Continuous f) (hf0 : 0 = f 0) :
     cfcₙ f a + cfcₙ f a = cfcₙ (fun x ↦ f x + f x) a := by
-  cfc_pull -unital ℝ a => all_goals first | (symm; exact hf0)
+  cfc_pull -unital ℝ a => first | (symm; exact hf0)
 
 example (ha : IsStrictlyPositive a) (b : A) :
     CFC.log a * CFC.log a + b = cfc (fun x : ℝ ↦ Real.log x * Real.log x) a + b := by

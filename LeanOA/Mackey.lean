@@ -164,7 +164,7 @@ lemma StrongDual.range_coeLM_eq_sUnion_polar_nhds {𝕜 E : Type*} [Nontrivially
       <| Metric.closedBall_mem_nhds _ zero_lt_one
     simp only [Metric.closedBall, dist_zero_right, Set.MapsTo, Set.mem_ofPred_eq]
   · rintro ⟨i, _, hi2⟩
-    have : s i ∈ 𝓝 0 := by apply h.1 (s i) |>.mpr; use i
+    have : s i ∈ 𝓝 0 := by apply h.mem_iff' (s i) |>.mpr; use i
     use LinearMap.clmOfExistsBoundedImage f ⟨s _, this, Bornology.isVonNBounded_image _ _ hi2⟩
     aesop
 

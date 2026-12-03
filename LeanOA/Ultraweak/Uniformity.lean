@@ -131,7 +131,7 @@ private noncomputable def weakEUniformEquiv (r : ℝ) :
   Continuous.uniformOfEquivCompactToT2 e <| by
     rw [continuous_induced_rng, Function.comp_def]
     refine WeakBilin.continuous_of_continuous_eval _ fun ⟨φ, hφ⟩ ↦ ?_
-    exact (map_continuous φ).comp continuous_subtype_val
+    exact (map_continuous φ).comp continuous_subtypeVal
 
 private lemma isCompact_weakE_closedBall (r : ℝ) :
     IsCompact (weakEEquiv M P ⁻¹' Metric.closedBall (0 : M) r) := by
@@ -143,13 +143,13 @@ private lemma uniformContinuousOn_toUltraweak_comp_weakEEquiv (r : ℝ) :
     UniformContinuousOn (toUltraweak ℂ P ∘ weakEEquiv M P)
       (weakEEquiv M P ⁻¹' Metric.closedBall (0 : M) r) := by
   rw [uniformContinuousOn_iff_restrict]
-  exact uniformContinuous_subtype_val.comp (weakEUniformEquiv M P r).symm.uniformContinuous
+  exact uniformContinuous_subtypeVal.comp (weakEUniformEquiv M P r).symm.uniformContinuous
 
 private lemma mapsTo_weakEEquiv_symm_comp_ofUltraweak_preimage_closedBall (r : ℝ) :
     Set.MapsTo ((weakEEquiv M P).symm ∘ ofUltraweak (𝕜 := ℂ) (P := P))
       (ofUltraweak ⁻¹' Metric.closedBall (0 : M) r)
       (weakEEquiv M P ⁻¹' (Metric.closedBall (0 : M) r)) :=
-  fun x hx ↦ (weakEUniformEquiv M P r ⟨x, hx⟩).2
+  fun x hx ↦ (weakEUniformEquiv M P r ⟨x, hx⟩).property
 
 variable {M P}
 

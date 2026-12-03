@@ -37,7 +37,7 @@ noncomputable def lpOneToStrongDual :
 
 lemma lpOneToStrongDual_apply_apply
     (x : ℓ¹(ι, 𝕜)) (y : c₀(ι, 𝕜)) :
-    lpOneToStrongDual ι 𝕜 x y = ∑' i, y.1 i * x i :=
+    lpOneToStrongDual ι 𝕜 x y = ∑' i, y.val i * x i :=
   rfl
 
 set_option backward.isDefEq.respectTransparency false in

@@ -27,7 +27,7 @@ linter.style.header = false
 [[require]]
 name = "VersoBlueprint"
 git = "https://github.com/leanprover/verso-blueprint.git"
-rev = "v4.35.0"
+rev = "v4.36.0"
 
 [[require]]
 name = "mathlib"
@@ -47,4 +47,6 @@ weak.linter.flexible = false
 # Unresolved `(lean := "...")` references become errors rather than warnings. This is what
 # replaces `checkdecls` from the old leanblueprint setup.
 weak.verso.blueprint.externalCode.strictResolve = true
+# Required from VersoBlueprint v4.37 on; it otherwise warns on every node.
+weak.verso.blueprint.project = "LeanOA"
 weak.verso.code.warnLineLength = 0
