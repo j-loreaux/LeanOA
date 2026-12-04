@@ -31,7 +31,7 @@ variable {𝕜 M P : Type*} [RCLike 𝕜] [NormedAddCommGroup M] [NormedSpace �
 variable (P) in
 /-- The predual `P ⧸ N_⊥` of an ultraweakly closed subspace `N` of `M`. -/
 abbrev Subpredual (N : Submodule 𝕜 M) : Type _ :=
-  P ⧸ (topDualPairing 𝕜 P).polarSubmodule (map (Predual.equivDual (P := P)).toLinearMap N)
+  P ⧸ orthogonalBilin (topDualPairing 𝕜 P) (map (Predual.equivDual (P := P)).toLinearMap N)
 
 omit [Predual 𝕜 M P] in
 lemma ofUltraweak_weakDualCLE_symm_apply [Predual 𝕜 M P] (φ : WeakDual 𝕜 P) :
@@ -55,14 +55,14 @@ noncomputable abbrev predualOfIsClosed (N : Submodule 𝕜 M)
     (hN : IsClosed (ofUltraweak ⁻¹' (N : Set M) : Set (σ(M, P)_𝕜))) :
     Predual 𝕜 N (Subpredual P N) where
   equivDual := Predual.equivDual.submoduleMap N |>.trans <|
-    (map Predual.equivDual.toLinearMap N).equivDualQuotientPolarSubmodule <| by
+    (map Predual.equivDual.toLinearMap N).equivDualQuotientOrthogonalBilin <| by
       exact isClosed_preimage_map_equivDual hN
 
 lemma predualOfIsClosed_equivDual_apply_mk (N : Submodule 𝕜 M)
     (hN : IsClosed (ofUltraweak ⁻¹' (N : Set M) : Set (σ(M, P)_𝕜))) (x : N) (ρ : P) :
     (predualOfIsClosed N hN).equivDual x (Submodule.Quotient.mk ρ) =
       Predual.equivDual (𝕜 := 𝕜) (x : M) ρ :=
-  equivDualQuotientPolarSubmodule_apply_mk _ (isClosed_preimage_map_equivDual hN) _ ρ
+  equivDualQuotientOrthogonalBilin_apply_mk _ (isClosed_preimage_map_equivDual hN) _ ρ
 
 end Subspace
 

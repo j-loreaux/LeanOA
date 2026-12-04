@@ -25,8 +25,8 @@ public import LeanOA.Mathlib.Analysis.CStarAlgebra.MulNonneg
 public import LeanOA.Mathlib.Analysis.Complex.Basic
 public import LeanOA.Mathlib.Analysis.LocallyConvex.Bipolar
 public import LeanOA.Mathlib.Analysis.LocallyConvex.IsCompatibleDual
+public import LeanOA.Mathlib.Analysis.LocallyConvex.OrthogonalBilin
 public import LeanOA.Mathlib.Analysis.LocallyConvex.Polar
-public import LeanOA.Mathlib.Analysis.LocallyConvex.PolarSubmodule
 public import LeanOA.Mathlib.Analysis.LocallyConvex.WeakBilin
 public import LeanOA.Mathlib.Analysis.Normed.Group.Quotient
 public import LeanOA.Mathlib.Analysis.Normed.Module.DualQuotient
@@ -41,6 +41,7 @@ public import LeanOA.Mathlib.Data.Real.Archimedean
 public import LeanOA.Mathlib.Data.Set.Function
 public import LeanOA.Mathlib.Geometry.Convex.Cone.Pointed
 public import LeanOA.Mathlib.Lean.Elab.Tactic.Basic
+public import LeanOA.Mathlib.LinearAlgebra.SesquilinearForm.Orthogonal
 public import LeanOA.Mathlib.Misc
 public import LeanOA.Mathlib.Tactic.CFCPull.Attr
 public import LeanOA.Mathlib.Tactic.CFCPull.Core
