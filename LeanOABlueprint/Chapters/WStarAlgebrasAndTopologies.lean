@@ -98,7 +98,7 @@ prove that any two preduals of $`M` are isomorphic as Banach spaces, so we take 
 with Sakai of fixing a reference predual at the outset. The formalization also takes $`M` to be
 unital from the start; this loses no generality, by {bpref "lem:wstar_unital"}[].
 
-:::lemma_ "lem:sigma_closed_star_subalg_wstar" (lean := "Ultraweak.predualOfIsClosed, Submodule.equivDualQuotientPolarSubmodule") (uses := "def:wstar_def, def:sigma_top, cor:bipolar_submodule")
+:::lemma_ "lem:sigma_closed_star_subalg_wstar" (lean := "Ultraweak.predualOfIsClosed, Submodule.equivDualQuotientOrthogonalBilin") (uses := "def:wstar_def, def:sigma_top, cor:bipolar_submodule")
 (Sakai 1.1.4) A self-adjoint, $`\sigma`-closed $`*`-subalgebra $`N` of a $`W^*`-algebra $`M`
 is also a $`W^*`-algebra, since $`(M_* / N^0)^* = N`, where $`N^0` is the polar
 (annihilator) of $`N` in $`M_*`, i.e. the set of $`\varphi \in M_*` such that

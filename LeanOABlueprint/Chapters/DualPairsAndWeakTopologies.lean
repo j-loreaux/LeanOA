@@ -62,7 +62,7 @@ by compatibility, $`f = B(\cdot, y)` for some $`y \in F`, so $`y / c \in s^\circ
 $`|B(x_0, y / c)| > 1`, and therefore $`x_0 \notin s^{\circ\circ}`.
 :::
 
-:::corollary "cor:bipolar_submodule" (lean := "LinearMap.IsWeak.flip_polarSubmodule_polarSubmodule, LinearMap.IsCompatibleDual.flip_polarSubmodule_polarSubmodule") (uses := "thm:bipolar")
+:::corollary "cor:bipolar_submodule" (lean := "LinearMap.IsWeak.orthogonalBilin_flip_orthogonalBilin, LinearMap.IsCompatibleDual.orthogonalBilin_flip_orthogonalBilin") (uses := "thm:bipolar")
 Under the hypotheses of {bpref "thm:bipolar"}[], let $`W \subseteq E` be a subspace. Then
 $`W^\circ` is the annihilator $`W^\perp = \{y \in F \mid B(x, y) = 0 \text{ for all } x \in W\}`,
 and $`(W^\perp)^\perp` is the closure of $`W`.
