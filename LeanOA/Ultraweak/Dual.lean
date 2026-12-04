@@ -70,20 +70,19 @@ lemma pairing_apply (x : σ(M, P)_𝕜) (p : P) :
 
 /-- The pairing identifies `σ(M, P)_𝕜` with the dual of `P`. -/
 instance : (pairing 𝕜 M P).flip.IsCompatibleDual :=
-  LinearEquiv.IsCompatibleDual _ ((linearEquiv 𝕜 M P).trans Predual.equivDual.toLinearEquiv) <| by
-    ext; rfl
+  .of_linearEquiv _ ((linearEquiv 𝕜 M P).trans Predual.equivDual.toLinearEquiv) fun _ _ ↦ rfl
 
-lemma isCompatibleDual_equiv_apply (x : σ(M, P)_𝕜) :
-    LinearMap.IsCompatibleDual.equiv (pairing 𝕜 M P).flip x =
+lemma isCompatibleDual_toStrongDual_apply (x : σ(M, P)_𝕜) :
+    LinearMap.IsCompatibleDual.toStrongDual (pairing 𝕜 M P).flip x =
       Predual.equivDual (𝕜 := 𝕜) (ofUltraweak x) :=
   rfl
 
 /-- The closed balls of `σ(M, P)_𝕜` as the dual of `P` are those of `M`. -/
-lemma isCompatibleDual_equiv_preimage_closedBall (r : ℝ) :
-    LinearMap.IsCompatibleDual.equiv (pairing 𝕜 M P).flip ⁻¹' closedBall 0 r =
+lemma isCompatibleDual_toStrongDual_preimage_closedBall (r : ℝ) :
+    LinearMap.IsCompatibleDual.toStrongDual (pairing 𝕜 M P).flip ⁻¹' closedBall 0 r =
       ofUltraweak ⁻¹' closedBall (0 : M) r := by
   ext
-  simp [isCompatibleDual_equiv_apply]
+  simp [isCompatibleDual_toStrongDual_apply]
 
 /-- A linear functional on `M` is ultraweakly continuous if and only if it is evaluation at some
 element of the predual. -/
@@ -116,7 +115,7 @@ theorem continuous_of_continuousOn_closedBall_of_dual (f : σ(M, P)_𝕜 →ₗ[
     (hf : ContinuousOn f (ofUltraweak ⁻¹' closedBall (0 : M) 1)) :
     Continuous f :=
   LinearMap.IsWeak.continuous_of_continuousOn_closedBall_of_dual (pairing 𝕜 M P) f <| by
-    rwa [isCompatibleDual_equiv_preimage_closedBall]
+    rwa [isCompatibleDual_toStrongDual_preimage_closedBall]
 
 /-- A linear map from `σ(M, P)_𝕜` into a space carrying the weak topology of a pairing is
 continuous if it is continuous on the closed unit ball. -/
@@ -125,7 +124,7 @@ theorem continuous_of_continuousOn_closedBall {X F : Type*} [AddCommGroup X] [Mo
     (f : σ(M, P)_𝕜 →ₗ[𝕜] X) (hf : ContinuousOn f (ofUltraweak ⁻¹' closedBall (0 : M) 1)) :
     Continuous f :=
   LinearMap.IsWeak.continuous_of_continuousOn_closedBall (pairing 𝕜 M P) B f <| by
-    rwa [isCompatibleDual_equiv_preimage_closedBall]
+    rwa [isCompatibleDual_toStrongDual_preimage_closedBall]
 
 section Real
 
@@ -139,7 +138,7 @@ theorem continuous_of_continuousOn_closedBall_of_real {X F : Type*} [AddCommGrou
     (hf : ContinuousOn f (ofUltraweak ⁻¹' closedBall (0 : M) 1)) :
     Continuous f :=
   LinearMap.IsWeak.continuous_of_continuousOn_closedBall_of_real (pairing 𝕜 M P) B f <| by
-    rwa [isCompatibleDual_equiv_preimage_closedBall]
+    rwa [isCompatibleDual_toStrongDual_preimage_closedBall]
 
 /-- A bounded idempotent real linear map on `σ(M, P)_𝕜` whose range and kernel are both
 ultraweakly closed is ultraweakly continuous. -/

@@ -24,7 +24,6 @@ public import LeanOA.Mathlib.Analysis.CStarAlgebra.Module.Defs
 public import LeanOA.Mathlib.Analysis.CStarAlgebra.MulNonneg
 public import LeanOA.Mathlib.Analysis.Complex.Basic
 public import LeanOA.Mathlib.Analysis.LocallyConvex.Bipolar
-public import LeanOA.Mathlib.Analysis.LocallyConvex.IsCompatibleDual
 public import LeanOA.Mathlib.Analysis.LocallyConvex.OrthogonalBilin
 public import LeanOA.Mathlib.Analysis.LocallyConvex.Polar
 public import LeanOA.Mathlib.Analysis.LocallyConvex.WeakBilin
@@ -50,6 +49,7 @@ public import LeanOA.Mathlib.Topology.Algebra.Group.Quotient
 public import LeanOA.Mathlib.Topology.Algebra.Group.Subgroup
 public import LeanOA.Mathlib.Topology.Algebra.Module.Basic
 public import LeanOA.Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Quotient
+public import LeanOA.Mathlib.Topology.Algebra.Module.IsCompatibleDual
 public import LeanOA.Mathlib.Topology.Algebra.Module.LinearMap
 public import LeanOA.Mathlib.Topology.Algebra.Module.PolarTopology
 public import LeanOA.Mathlib.Topology.Algebra.Module.WeakBilin

@@ -10,7 +10,7 @@ public import LeanOA.Mathlib.Analysis.LocallyConvex.Polar
 public import LeanOA.Mathlib.Topology.Algebra.Module.WeakDual
 public import Mathlib.Analysis.LocallyConvex.WeakDual
 public import Mathlib.Analysis.LocallyConvex.WeakSpace
-public import LeanOA.Mathlib.Analysis.LocallyConvex.IsCompatibleDual
+public import LeanOA.Mathlib.Topology.Algebra.Module.IsCompatibleDual
 public import LeanOA.IsWeak
 public import LeanOA.AbsConvex
 
@@ -77,11 +77,6 @@ noncomputable abbrev WeakDual.strongDualEquiv (𝕜 E : Type*) [NontriviallyNorm
     [TopologicalSpace E] [AddCommGroup E] [Module 𝕜 E] [SeparatingDual 𝕜 E] :
     E ≃ₗ[𝕜] StrongDual 𝕜 (WeakDual 𝕜 E) :=
   LinearMap.IsWeak.rightDualEquiv (weakDualPairing 𝕜 E) weakDualPairing_separatingRight
-
-instance {𝕜 E : Type*} [NontriviallyNormedField 𝕜] [AddCommGroup E] [Module 𝕜 E]
-    [TopologicalSpace E] [SeparatingDual 𝕜 E] :
-    (weakDualPairing 𝕜 E).IsCompatibleDual :=
-  WeakDual.strongDualEquiv 𝕜 E |>.IsCompatibleDual _ rfl
 
 variable {𝕜 E F : Type*}
 
@@ -283,7 +278,7 @@ theorem LinearMap.IsCompatibleDual.flip_polar_polar {𝕜 E F : Type*}
     B.flip.polar (B.polar s) = closedAbsConvexHull 𝕜 s := by
   convert StrongDual.topDualPairing_flip_polar_polar 𝕜 h
   ext
-  simp [polar_mem_iff, (IsCompatibleDual.equiv B).surjective.forall]
+  simp [polar_mem_iff, (IsCompatibleDual.toStrongDual_surjective B).forall]
 
 alias LinearMap.IsCompatibleDual.bipolar := LinearMap.IsCompatibleDual.flip_polar_polar
 

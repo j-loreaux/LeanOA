@@ -22,8 +22,7 @@ bipolar theorem for submodules.
 
 The usual annihilators in the (weak or strong) dual are recovered by specializing `B`:
 * `(topDualPairing 𝕜 E).flip : E →ₗ[𝕜] StrongDual 𝕜 E →ₗ[𝕜] 𝕜` for the annihilator in the strong
-  dual of a submodule of `E`; this satisfies `LinearMap.IsCompatibleDual` (see
-  `topDualPairing_flip_isCompatibleDual`).
+  dual of a submodule of `E`; this satisfies `LinearMap.IsCompatibleDual`.
 * `weakDualPairing 𝕜 E : WeakDual 𝕜 E →ₗ[𝕜] E →ₗ[𝕜] 𝕜` for the coannihilator of a submodule of the
   weak dual; this satisfies `LinearMap.IsWeak`.
 
@@ -110,11 +109,6 @@ end Topology
 
 end Submodule
 
-/-- The canonical pairing of `E` with its strong dual is compatible with the topology on `E`. -/
-instance topDualPairing_flip_isCompatibleDual [NontriviallyNormedField 𝕜] [AddCommGroup E]
-    [Module 𝕜 E] [TopologicalSpace E] : (topDualPairing 𝕜 E).flip.IsCompatibleDual :=
-  (LinearEquiv.refl 𝕜 (StrongDual 𝕜 E)).IsCompatibleDual _ rfl
-
 /-- The subspace of `E` on which every functional in `N` vanishes is closed. This is an instance
 so that, e.g., the quotient by it is a normed space when `E` is. -/
 instance isClosed_orthogonalBilin_topDualPairing [NontriviallyNormedField 𝕜] [AddCommMonoid E]
@@ -138,22 +132,19 @@ namespace IsCompatibleDual
 section NontriviallyNormedField
 
 variable [NontriviallyNormedField 𝕜] [AddCommGroup E] [Module 𝕜 E] [TopologicalSpace E]
-  [AddCommGroup F] [Module 𝕜 F] (B : E →ₗ[𝕜] F →ₗ[𝕜] 𝕜) [hB : B.IsCompatibleDual]
+  [AddCommGroup F] [Module 𝕜 F] (B : E →ₗ[𝕜] F →ₗ[𝕜] 𝕜) [B.IsCompatibleDual]
 
 /-- If the topology on `E` is compatible with `B`, then `orthogonalBilin B.flip Φ` is closed. -/
 theorem isClosed_orthogonalBilin_flip (Φ : Submodule 𝕜 F) :
     IsClosed (orthogonalBilin B.flip Φ : Set E) :=
-  isClosed_orthogonalBilin_of_continuous (IsCompatibleDual.continuous B) Φ
-
-theorem separatingRight : B.SeparatingRight :=
-  separatingRight_iff_flip_ker_eq_bot.mpr <| ker_eq_bot.mpr hB.injective
+  isClosed_orthogonalBilin_of_continuous (IsCompatibleDual.continuous_eval B) Φ
 
 variable [ContinuousAdd E] [ContinuousConstSMul 𝕜 E]
 
 @[simp]
 theorem orthogonalBilin_topologicalClosure (W : Submodule 𝕜 E) :
     orthogonalBilin B W.topologicalClosure = orthogonalBilin B W :=
-  Submodule.orthogonalBilin_topologicalClosure (IsCompatibleDual.continuous B) W
+  Submodule.orthogonalBilin_topologicalClosure (IsCompatibleDual.continuous_eval B) W
 
 end NontriviallyNormedField
 
@@ -192,11 +183,10 @@ theorem orthogonalBilin_inj {W W' : Submodule 𝕜 E} :
   · simp_rw [← orthogonalBilin_flip_orthogonalBilin B, h]
   · rw [← orthogonalBilin_topologicalClosure B W, h, orthogonalBilin_topologicalClosure]
 
-@[simp]
-theorem orthogonalBilin_eq_bot_iff {W : Submodule 𝕜 E} :
+theorem orthogonalBilin_eq_bot_iff (hB : B.SeparatingRight) {W : Submodule 𝕜 E} :
     orthogonalBilin B W = ⊥ ↔ Dense (W : Set E) := by
-  rw [← (separatingRight B).orthogonalBilin_top, orthogonalBilin_inj,
-    dense_iff_topologicalClosure_eq_top, top_unique (⊤ : Submodule 𝕜 E).le_topologicalClosure]
+  rw [← hB.orthogonalBilin_top, orthogonalBilin_inj, dense_iff_topologicalClosure_eq_top,
+    top_unique (⊤ : Submodule 𝕜 E).le_topologicalClosure]
 
 theorem orthogonalBilin_inf {U V : Submodule 𝕜 E} (hU : IsClosed (U : Set E))
     (hV : IsClosed (V : Set E)) :
@@ -231,7 +221,6 @@ theorem isClosed_orthogonalBilin_flip (Φ : Submodule 𝕜 F) :
 
 variable [ContinuousAdd E] [ContinuousConstSMul 𝕜 E]
 
-@[simp]
 theorem orthogonalBilin_topologicalClosure (W : Submodule 𝕜 E) :
     orthogonalBilin B W.topologicalClosure = orthogonalBilin B W :=
   Submodule.orthogonalBilin_topologicalClosure (IsWeak.continuous_eval B) W

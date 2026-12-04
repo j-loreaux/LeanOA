@@ -11,18 +11,31 @@ open WeakBilin
 
 namespace LinearMap
 
-theorem isClosed_polar {𝕜 E F : Type*} [NormedCommRing 𝕜] [AddCommMonoid E]
-    [AddCommMonoid F] [Module 𝕜 E] [Module 𝕜 F] [TopologicalSpace F] (B : E →ₗ[𝕜] F →ₗ[𝕜] 𝕜)
-    [hB : B.flip.IsWeak] (s : Set E) :
-    IsClosed (B.polar s) := by
-  rw [polar_eq_biInter_preimage]
-  exact isClosed_biInter
-    fun _ _ ↦ Metric.isClosed_closedBall.preimage (IsWeak.continuous_eval B.flip _)
+section NormedRing
 
-theorem isClosed_polar' {𝕜 E F : Type*} [NormedCommRing 𝕜] [AddCommMonoid E]
-    [AddCommMonoid F] [Module 𝕜 E] [Module 𝕜 F] (B : E →ₗ[𝕜] F →ₗ[𝕜] 𝕜) (s : Set E) :
-    IsClosed ((pairing B.flip).flip.polar s) :=
-  isClosed_polar (pairing B.flip).flip s
+variable {𝕜 E F : Type*} [NormedCommRing 𝕜] [AddCommMonoid E] [AddCommMonoid F]
+  [Module 𝕜 E] [Module 𝕜 F] (B : E →ₗ[𝕜] F →ₗ[𝕜] 𝕜)
+
+variable {B} in
+/-- For a bilinear form `B : E →ₗ[𝕜] F →ₗ[𝕜] 𝕜`, if the topology on `F` is stronger than the weak
+topology induced by `B.flip` (i.e., for each `x : E`, `B x` is continuous), then the polar (under
+`B`) of any set `s : Set E` is closed.
+
+See also `LinearMap.isClosed_polar`. -/
+theorem isClosed_polar_of_continuous [TopologicalSpace F] (hB : ∀ x, Continuous (B x))
+    (s : Set E) : IsClosed (B.polar s) := by
+  rw [polar_eq_biInter_preimage]
+  exact isClosed_biInter fun x _ ↦ Metric.isClosed_closedBall.preimage (hB x)
+
+/-- For a bilinear form `B : E →ₗ[𝕜] F →ₗ[𝕜] 𝕜`, if `B.flip` induces a compatible dual system,
+then the polar (under `B`) of any set `s : Set E` is closed.
+
+See also `LinearMap.isClosed_polar_of_continuous`. -/
+theorem isClosed_polar [TopologicalSpace F] [B.flip.IsCompatibleDual] (s : Set E) :
+    IsClosed (B.polar s) :=
+  isClosed_polar_of_continuous (IsCompatibleDual.continuous_eval B.flip) s
+
+end NormedRing
 
 variable {𝕜 E F E' F' : Type*} [NormedField 𝕜] [AddCommGroup E] [Module 𝕜 E]
     [AddCommGroup E'] [Module 𝕜 E']

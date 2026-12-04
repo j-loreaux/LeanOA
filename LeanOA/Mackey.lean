@@ -238,17 +238,21 @@ open ContinuousLinearMap Module PolarTopology Pointwise LinearMap in
 /-- The topology on `Mackey B` is compatible with the type-appropriate version of `B`. -/
 instance [IsTopologicalAddGroup F] [Module ℝ F] [IsScalarTower ℝ 𝕜 F] [T1Space F]
     [ContinuousSMul 𝕜 F] : (bilin B {s | IsCompact s ∧ AbsConvex 𝕜 s}).flip.IsCompatibleDual where
-  range_eq_range := Mackey.range_coeLM_eq_range_bilin B
-  injective := by
-    rw [LinearMap.flip_flip, ← LinearMap.ker_eq_bot]
-    ext x
-    constructor
-    · intro hx
-      simp only [LinearMap.mem_ker, LinearMap.ext_iff, LinearMap.flip_apply,
-        LinearEquiv.arrowCongr_apply, LinearEquiv.symm_symm, LinearEquiv.refl_apply,
-        LinearMap.zero_apply, Submodule.mem_bot] at hx ⊢
-      apply (flip_separatingLeft.mp <| IsWeak.separatingLeft_of_t1Space B.flip) x
-      exact hx
-    · intro hx
-      simp at hx
-      aesop
+  range_flip := Mackey.range_coeLM_eq_range_bilin B
+
+open PolarTopology LinearMap in
+/-- The type-appropriate version of `B` on `Mackey B` is injective when `F` is T₁. -/
+theorem Mackey.bilin_injective [T1Space F] :
+    Function.Injective (bilin B {s | IsCompact s ∧ AbsConvex 𝕜 s}) := by
+  rw [← LinearMap.ker_eq_bot]
+  ext x
+  constructor
+  · intro hx
+    simp only [LinearMap.mem_ker, LinearMap.ext_iff, LinearMap.flip_apply,
+      LinearEquiv.arrowCongr_apply, LinearEquiv.symm_symm, LinearEquiv.refl_apply,
+      LinearMap.zero_apply, Submodule.mem_bot] at hx ⊢
+    apply (flip_separatingLeft.mp <| IsWeak.separatingLeft_of_t1Space B.flip) x
+    exact hx
+  · intro hx
+    simp at hx
+    aesop
