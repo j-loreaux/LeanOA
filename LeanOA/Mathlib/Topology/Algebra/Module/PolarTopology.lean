@@ -86,14 +86,20 @@ theorem IsCompatibleDual.isCompact_polar {𝕜 E F : Type*} [NontriviallyNormedF
     [IsTopologicalAddGroup E] [ContinuousSMul 𝕜 E] [ProperSpace 𝕜] [TopologicalSpace F]
     (B : E →ₗ[𝕜] F →ₗ[𝕜] 𝕜) [h : B.IsCompatibleDual] [hB : B.flip.IsWeak] {s : Set E}
     (s_nhds : s ∈ 𝓝 0) : IsCompact (B.polar s) := by
-  simpa [ContinuousLinearEquiv.image_eq_preimage_symm] using!
-    WeakDual.isCompact_polar' _ s_nhds |>.image h.weakDualCLE'.symm.continuous
+  let φ (y : F) : WeakDual 𝕜 E := StrongDual.toWeakDual (IsCompatibleDual.toStrongDual B y)
+  have hφ : IsInducing φ :=
+    (WeakDual.isInducing_dFunLikeCoe 𝕜 E).of_comp_iff.mp (hB.isInducing B.flip)
+  rw [show B.polar s = φ ⁻¹' WeakDual.polar 𝕜 s from rfl, hφ.isCompact_preimage_iff]
+  · exact WeakDual.isCompact_polar' _ s_nhds
+  · intro f _
+    obtain ⟨y, hy⟩ := IsCompatibleDual.toStrongDual_surjective B (WeakDual.toStrongDual f)
+    exact ⟨y, congr(StrongDual.toWeakDual $hy)⟩
 
 instance {𝕜 E F : Type*} [NontriviallyNormedField 𝕜] [AddCommGroup E]
     [Module 𝕜 E] [TopologicalSpace E] [AddCommGroup F] [Module 𝕜 F] (B : E →ₗ[𝕜] F →ₗ[𝕜] 𝕜)
-    [B.IsCompatibleDual] :
+    [hB : B.IsCompatibleDual] :
     LinearMap.IsCompatibleDual (pairing B.flip).flip :=
-  WeakBilin.linearEquiv _ B.flip ≪≫ₗ LinearMap.IsCompatibleDual.equiv B |>.IsCompatibleDual _ rfl
+  ⟨hB.range_flip⟩
 
 --- there's a proof of this that doesn't use compactness (hence properness of `𝕜`) using the fact
 --- that a set is von Neumann bounded if and only if its polar is absorbent.

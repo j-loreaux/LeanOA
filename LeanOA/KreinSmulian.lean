@@ -383,10 +383,11 @@ section IsWeak
 
 Let `B : X →ₗ[𝕜] E →ₗ[𝕜] 𝕜` be a pairing which identifies `X` with the dual of the Banach space
 `E` (`B.flip.IsCompatibleDual`), and suppose `X` carries the weak topology induced by `B`
-(`B.IsWeak`). Then `X` is the weak dual of `E` in disguise, and Krein–Smulian applies. The closed
-unit ball of `X` is the preimage of the closed unit ball of `StrongDual 𝕜 E`. -/
+(`B.IsWeak`) and is T₁ (so that `B` is injective). Then `X` is the weak dual of `E` in disguise,
+and Krein–Smulian applies. The closed unit ball of `X` is the preimage of the closed unit ball of
+`StrongDual 𝕜 E`. -/
 
-variable {X : Type*} [AddCommGroup X] [Module 𝕜 X] [TopologicalSpace X]
+variable {X : Type*} [AddCommGroup X] [Module 𝕜 X] [TopologicalSpace X] [T1Space X]
   (B : X →ₗ[𝕜] E →ₗ[𝕜] 𝕜) [B.IsWeak] [B.flip.IsCompatibleDual]
 
 set_option backward.isDefEq.respectTransparency false in
@@ -394,17 +395,22 @@ set_option backward.isDefEq.respectTransparency false in
 topology of a pairing `B` with a Banach space `E` is continuous if it is continuous on the closed
 unit ball. -/
 theorem LinearMap.IsWeak.continuous_of_continuousOn_closedBall_of_dual (f : X →ₗ[𝕜] 𝕜)
-    (hf : ContinuousOn f (LinearMap.IsCompatibleDual.equiv B.flip ⁻¹' closedBall 0 1)) :
+    (hf : ContinuousOn f (LinearMap.IsCompatibleDual.toStrongDual B.flip ⁻¹' closedBall 0 1)) :
     Continuous f := by
   -- transport the problem to the weak dual of `E`, then apply Krein–Smulian there.
-  let e := LinearMap.IsCompatibleDual.weakDualCLE' B.flip
+  have hB : Function.Injective B.flip.flip := LinearMap.ker_eq_bot.mp <|
+    LinearMap.separatingLeft_iff_ker_eq_bot.mp <| LinearMap.IsWeak.separatingLeft_of_t1Space B
+  let e := LinearMap.IsCompatibleDual.weakDualCLE' B.flip hB
   let g : WeakDual 𝕜 E →ₗ[𝕜] 𝕜 := f ∘ₗ e.symm.toLinearEquiv.toLinearMap
   suffices Continuous g by
     simpa [g, Function.comp_def] using this.comp (map_continuous e)
   refine g.continuous_of_isClosed_ker <| krein_smulian_of_submodule (g.ker.restrictScalars ℝ≥0) ?_
   have hg : ContinuousOn g (toStrongDual ⁻¹' closedBall 0 1) :=
     hf.comp (map_continuous e.symm).continuousOn fun x hx ↦ by
-      simpa [e, LinearMap.IsCompatibleDual.weakDualCLE'] using hx
+      have : IsCompatibleDual.toStrongDual B.flip (e.symm x) = toStrongDual x :=
+        ContinuousLinearMap.ext <| IsCompatibleDual.apply_equiv_symm_apply hB (toStrongDual x)
+      change IsCompatibleDual.toStrongDual B.flip (e.symm x) ∈ closedBall 0 1
+      rwa [this]
   rw [Set.inter_comm]
   exact hg.preimage_isClosed_of_isClosed (WeakDual.isClosed_closedBall 0 1) isClosed_singleton
 
@@ -414,7 +420,7 @@ closed unit ball. -/
 theorem LinearMap.IsWeak.continuous_of_continuousOn_closedBall {Y G : Type*} [AddCommGroup Y]
     [Module 𝕜 Y] [TopologicalSpace Y] [AddCommGroup G] [Module 𝕜 G] (C : Y →ₗ[𝕜] G →ₗ[𝕜] 𝕜)
     [C.IsWeak] (f : X →ₗ[𝕜] Y)
-    (hf : ContinuousOn f (LinearMap.IsCompatibleDual.equiv B.flip ⁻¹' closedBall 0 1)) :
+    (hf : ContinuousOn f (LinearMap.IsCompatibleDual.toStrongDual B.flip ⁻¹' closedBall 0 1)) :
     Continuous f :=
   LinearMap.IsWeak.continuous_of_continuous_eval C fun y ↦
     continuous_of_continuousOn_closedBall_of_dual B (C.flip y ∘ₗ f) <|
@@ -427,17 +433,22 @@ set_option backward.isDefEq.respectTransparency false in
 weak topology of a pairing `B` with a Banach space `E` is continuous if it is continuous on the
 closed unit ball. -/
 theorem LinearMap.IsWeak.continuous_of_continuousOn_closedBall_of_dual_of_real (f : X →ₗ[ℝ] ℝ)
-    (hf : ContinuousOn f (LinearMap.IsCompatibleDual.equiv B.flip ⁻¹' closedBall 0 1)) :
+    (hf : ContinuousOn f (LinearMap.IsCompatibleDual.toStrongDual B.flip ⁻¹' closedBall 0 1)) :
     Continuous f := by
   -- transport the problem to the weak dual of `E`, then apply Krein–Smulian there.
-  let e := LinearMap.IsCompatibleDual.weakDualCLE' B.flip
+  have hB : Function.Injective B.flip.flip := LinearMap.ker_eq_bot.mp <|
+    LinearMap.separatingLeft_iff_ker_eq_bot.mp <| LinearMap.IsWeak.separatingLeft_of_t1Space B
+  let e := LinearMap.IsCompatibleDual.weakDualCLE' B.flip hB
   let g : WeakDual 𝕜 E →ₗ[ℝ] ℝ := f ∘ₗ e.symm.toLinearEquiv.toLinearMap.restrictScalars ℝ
   suffices Continuous g by
     simpa [g, Function.comp_def] using this.comp (map_continuous e)
   refine g.continuous_of_isClosed_ker <| krein_smulian_of_submodule (g.ker.restrictScalars ℝ≥0) ?_
   have hg : ContinuousOn g (toStrongDual ⁻¹' closedBall 0 1) :=
     hf.comp (map_continuous e.symm).continuousOn fun x hx ↦ by
-      simpa [e, LinearMap.IsCompatibleDual.weakDualCLE'] using hx
+      have : IsCompatibleDual.toStrongDual B.flip (e.symm x) = toStrongDual x :=
+        ContinuousLinearMap.ext <| IsCompatibleDual.apply_equiv_symm_apply hB (toStrongDual x)
+      change IsCompatibleDual.toStrongDual B.flip (e.symm x) ∈ closedBall 0 1
+      rwa [this]
   rw [Set.inter_comm]
   exact hg.preimage_isClosed_of_isClosed (WeakDual.isClosed_closedBall 0 1) isClosed_singleton
 
@@ -447,12 +458,12 @@ on the closed unit ball. -/
 theorem LinearMap.IsWeak.continuous_of_continuousOn_closedBall_of_real {Y G : Type*}
     [AddCommGroup Y] [Module 𝕜 Y] [Module ℝ Y] [IsScalarTower ℝ 𝕜 Y] [TopologicalSpace Y]
     [AddCommGroup G] [Module 𝕜 G] (C : Y →ₗ[𝕜] G →ₗ[𝕜] 𝕜) [C.IsWeak] (f : X →ₗ[ℝ] Y)
-    (hf : ContinuousOn f (LinearMap.IsCompatibleDual.equiv B.flip ⁻¹' closedBall 0 1)) :
+    (hf : ContinuousOn f (LinearMap.IsCompatibleDual.toStrongDual B.flip ⁻¹' closedBall 0 1)) :
     Continuous f :=
   LinearMap.IsWeak.continuous_of_continuous_eval C fun y ↦ by
     /- Each `x ↦ C (f x) y` is continuous since its real and imaginary parts are. -/
     let h : X →ₗ[ℝ] 𝕜 := (C.flip y).restrictScalars ℝ ∘ₗ f
-    have hh : ContinuousOn h (LinearMap.IsCompatibleDual.equiv B.flip ⁻¹' closedBall 0 1) :=
+    have hh : ContinuousOn h (LinearMap.IsCompatibleDual.toStrongDual B.flip ⁻¹' closedBall 0 1) :=
       (LinearMap.IsWeak.continuous_eval C y).comp_continuousOn hf
     have hre := continuous_of_continuousOn_closedBall_of_dual_of_real B (RCLike.reLm ∘ₗ h)
       (RCLike.continuous_re.comp_continuousOn hh)

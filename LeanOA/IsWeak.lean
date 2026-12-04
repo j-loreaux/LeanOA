@@ -2,7 +2,7 @@ module
 
 public import LeanOA.Mathlib.Topology.Algebra.Module.WeakBilin
 public import LeanOA.Mathlib.Topology.Algebra.Module.WeakDual
-public import LeanOA.Mathlib.Analysis.LocallyConvex.IsCompatibleDual
+public import LeanOA.Mathlib.Topology.Algebra.Module.IsCompatibleDual
 public import Mathlib.Analysis.LocallyConvex.Bounded
 public import Mathlib.Analysis.LocallyConvex.WeakDual
 public import Mathlib.Topology.Algebra.Module.IsWeak
@@ -61,29 +61,22 @@ open WeakBilin in
 instance (B : E →ₗ[𝕜] F →ₗ[𝕜] 𝕜) : (pairing (pairing B.flip).flip).IsWeak :=
   LinearMap.IsWeak.congr (pairing B) _ (.refl ..) (WeakBilin.linearEquiv 𝕜 B.flip).symm rfl
 
-instance {𝕜 E F : Type*} [NontriviallyNormedField 𝕜]
-    [AddCommGroup E] [Module 𝕜 E] [TopologicalSpace E]
-    [AddCommGroup F] [Module 𝕜 F]
-    (B : E →ₗ[𝕜] F →ₗ[𝕜] 𝕜) [hB : B.IsCompatibleDual] :
-    letI B' : WeakSpace 𝕜 E →ₗ[𝕜] F →ₗ[𝕜] 𝕜 := (toWeakSpace 𝕜 E).arrowCongr (.refl ..) B
-    B'.IsWeak :=
-  LinearMap.IsWeak.congr (weakSpacePairing 𝕜 E) _ (.refl ..) hB.equiv.symm rfl
-
-/-- Continuous linear equivalence of `F` with `WeakDual 𝕜 E` from `B.IsCompatibleDual` and
-`B.flip.IsWeak` . -/
+/-- Continuous linear equivalence of `F` with `WeakDual 𝕜 E` from `B.IsCompatibleDual`,
+`B.flip.IsWeak` and the injectivity of `B.flip`. -/
 noncomputable
 def _root_.LinearMap.IsCompatibleDual.weakDualCLE' {𝕜 E F : Type*} [NontriviallyNormedField 𝕜]
     [AddCommGroup E] [Module 𝕜 E] [TopologicalSpace E]
     [AddCommGroup F] [Module 𝕜 F] [TopologicalSpace F]
-    (B : E →ₗ[𝕜] F →ₗ[𝕜] 𝕜) [hB' : B.IsCompatibleDual] [hB : B.flip.IsWeak] :
+    (B : E →ₗ[𝕜] F →ₗ[𝕜] 𝕜) [B.IsCompatibleDual] [hB : B.flip.IsWeak]
+    (h : Function.Injective B.flip) :
     F ≃L[𝕜] WeakDual 𝕜 E where
-  toLinearEquiv := hB'.equiv ≪≫ₗ StrongDual.toWeakDual
+  toLinearEquiv := IsCompatibleDual.equiv B h ≪≫ₗ StrongDual.toWeakDual
   continuous_toFun := by
     apply WeakDual.continuous_of_continuous_eval fun f ↦ ?_
-    simpa [hB'.equiv_apply_apply] using hB.continuous_eval B.flip f
+    simpa using hB.continuous_eval B.flip f
   continuous_invFun := by
     apply hB.continuous_of_continuous_eval _ fun x ↦ ?_
-    simpa [← hB'.equiv_apply_apply] using WeakDual.eval_continuous x
+    simpa [← IsCompatibleDual.equiv_apply_apply h] using WeakDual.eval_continuous x
 
 end LinearMap.IsWeak
 
@@ -121,6 +114,11 @@ lemma isVonNBounded_iff_bddAbove {𝕜 E F : Type*} [NontriviallyNormedField �
   rw [← Bornology.isBounded_iff_isVonNBounded, NormedSpace.vonNBornology_eq 𝕜,
     ← bddAbove_image_norm_iff, Set.image_image]
 
+/-- Not an instance, since `B` cannot be inferred. -/
+theorem locallyConvexSpace [NormedSpace ℝ 𝕜] [Module ℝ E] [IsScalarTower ℝ 𝕜 E]
+    (B : E →ₗ[𝕜] F →ₗ[𝕜] 𝕜) [B.IsWeak] : LocallyConvexSpace ℝ E :=
+  withSeminorms B |>.toLocallyConvexSpace
+
 end Topology
 
 section LocallyConvex
@@ -144,6 +142,16 @@ theorem eval_surjective : Function.Surjective (eval B) := fun f ↦ by
 lemma eval_injective (hr : B.SeparatingRight) : Function.Injective (eval B) := by
   simpa [injective_iff_map_eq_zero, DFunLike.ext_iff]
 
+instance isCompatibleDual : B.IsCompatibleDual where
+  range_flip := by
+    ext g
+    constructor
+    · rintro ⟨y, rfl⟩
+      exact ⟨eval B y, rfl⟩
+    · rintro ⟨f, rfl⟩
+      obtain ⟨y, rfl⟩ := eval_surjective B f
+      exact ⟨y, rfl⟩
+
 /-- When `B` is right-separating, `F` is linearly equivalent to the strong dual of `E` with the
 weak topology. -/
 noncomputable def rightDualEquiv (hr : B.SeparatingRight) : F ≃ₗ[𝕜] StrongDual 𝕜 E :=
@@ -156,12 +164,6 @@ weak topology. -/
 noncomputable def leftDualEquiv [TopologicalSpace F] (B : E →ₗ[𝕜] F →ₗ[𝕜] 𝕜)
     [hB : B.flip.IsWeak] (hl : B.SeparatingLeft) : E ≃ₗ[𝕜] StrongDual 𝕜 F :=
   rightDualEquiv _ (LinearMap.flip_separatingRight.mpr hl)
-
-variable [NormedSpace ℝ 𝕜] [Module ℝ E] [IsScalarTower ℝ 𝕜 E] [TopologicalSpace E]
-
-theorem locallyConvexSpace (B : E →ₗ[𝕜] F →ₗ[𝕜] 𝕜) [hB : B.IsWeak] :
-    LocallyConvexSpace ℝ E :=
-  withSeminorms B |>.toLocallyConvexSpace
 
 end LocallyConvex
 
